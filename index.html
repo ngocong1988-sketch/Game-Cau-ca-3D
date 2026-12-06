@@ -247,12 +247,14 @@
                 <!-- Thông số cân nặng và tiền thưởng -->
                 <div class="grid grid-cols-2 gap-3 w-full mb-5">
                     <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
-                        <div class="text-[11px] text-slate-400 uppercase font-bold">Cân nặng</div>
+                        <div class="text-[11px] text-slate-400 uppercase font-bold">Cân nặng & Cỡ</div>
                         <div id="catch-weight" class="text-lg sm:text-xl font-black text-sky-300">0.45 kg</div>
+                        <div id="catch-size-label" class="text-[11px] font-bold text-slate-300 mt-0.5">Cỡ nhỏ</div>
                     </div>
                     <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
                         <div class="text-[11px] text-slate-400 uppercase font-bold">Tiền thưởng</div>
                         <div id="catch-reward" class="text-lg sm:text-xl font-black text-amber-300">+15 Xu</div>
+                        <div class="text-[11px] font-semibold text-emerald-400 mt-0.5">Đã cộng vào ví</div>
                     </div>
                 </div>
 
@@ -289,15 +291,15 @@
                     <div class="flex items-center gap-2.5">
                         <span class="text-2xl">📖</span>
                         <div>
-                            <h2 class="text-xl font-black text-white">Sổ Tay Thủy Sản Sông Quê</h2>
-                            <p class="text-xs text-slate-300">Bộ sưu tập 8 loài cá đặc trưng trên dòng sông</p>
+                            <h2 class="text-xl font-black text-white">Sổ Tay Thủy Sản Miền Tây</h2>
+                            <p id="dex-progress-subtitle" class="text-xs text-slate-300">Bộ sưu tập 18 loài cá nước ngọt sông Cửu Long</p>
                         </div>
                     </div>
                     <button id="close-dex-btn" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
                 </div>
 
                 <div id="dex-grid" class="flex-1 overflow-y-auto py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
-                    <!-- Danh sách 8 loài cá được render động bằng JS -->
+                    <!-- Danh sách 18 loài cá được render động bằng JS -->
                 </div>
             </div>
         </div>
@@ -309,11 +311,11 @@
      * TRÒ CHƠI: CẦN THỦ SÔNG QUÊ 3D (THREE.JS + WEB AUDIO API)
      * Kiến trúc module hóa trong 1 tệp duy nhất:
      * 1. SoundEngine: Tổng hợp âm thanh sống động không cần file ngoài.
-     * 2. FishDatabase: Dữ liệu 8 loài cá (bao gồm Cá Tra 6kg - 8kg) & tạo mô hình 3D.
+     * 2. FishDatabase: Dữ liệu 18 loài cá nước ngọt Miền Tây đa kích thước (0.05kg - 35kg).
      * 3. GameState: Quản lý xu, cấp độ trang bị, sổ tay cá, trạng thái câu.
      * 4. RiverWorld3D: Dựng bối cảnh dòng sông, mặt nước động, bờ tre, cây cối,
-     *    cần câu uốn cong vật lý, phao câu, cá bơi dưới nước, hiệu ứng bọt nước.
-     * 5. FishPreview3D: Khung cảnh 3D phụ xoay cận cảnh cá vừa câu được.
+     *    cần câu uốn cong vật lý, phao câu, đàn cá đa kích thước bơi dưới nước.
+     * 5. FishPreview3D: Khung cảnh 3D phụ xoay cận cảnh cá theo đúng tỷ lệ lớn nhỏ.
      * 6. GameplayController: Điều khiển luồng quăng cần, cá nhấp mồi, dòng cá.
      * ============================================================================
      */
@@ -549,26 +551,119 @@
     const sound = new SoundEngine();
 
     // ============================================================================
-    // 2. DỮ LIỆU 8 LOÀI CÁ & TRÌNH TẠO MÔ HÌNH 3D CHI TIẾT
+    // 2. DỮ LIỆU 18 LOÀI CÁ NƯỚC NGỌT MIỀN TÂY & TRÌNH TẠO MÔ HÌNH 3D CHI TIẾT
     // ============================================================================
     const FISH_SPECIES = [
+        // --- NHÓM CỠ SIÊU NHỎ & NHỎ (0.05 kg - 0.50 kg) ---
+        {
+            id: 'ca_linh',
+            name: 'Cá Linh Mùa Nước Nổi',
+            rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-slate-100',
+            borderColor: 'border-slate-500',
+            minWeight: 0.05,
+            maxWeight: 0.18,
+            baseReward: 10,
+            spawnWeight: 24,
+            strength: 0.45,
+            bodyColor: 0x94a3b8,
+            bellyColor: 0xf8fafc,
+            finColor: 0xcbd5e1,
+            shape: 'tiny_silver',
+            scale: 0.44,
+            desc: 'Loài cá nhỏ bé ánh bạc đặc trưng mùa nước nổi miền Tây, bơi thành đàn dày đặc.'
+        },
+        {
+            id: 'sac_ran',
+            name: 'Cá Sặc Rằn',
+            rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-slate-100',
+            borderColor: 'border-slate-500',
+            minWeight: 0.10,
+            maxWeight: 0.35,
+            baseReward: 14,
+            spawnWeight: 22,
+            strength: 0.55,
+            bodyColor: 0x64748b,
+            bellyColor: 0xcbd5e1,
+            finColor: 0x475569,
+            shape: 'gourami',
+            scale: 0.56,
+            desc: 'Thân dẹt có các sọc rằn ngang đặc trưng vùng đồng ruộng U Minh, Đồng Tháp Mười.'
+        },
         {
             id: 'ro_dong',
             name: 'Cá Rô Đồng',
             rarity: 'Phổ biến',
             rarityColor: 'bg-slate-600 text-slate-100',
             borderColor: 'border-slate-500',
-            minWeight: 0.20,
-            maxWeight: 0.55,
-            baseReward: 15,
-            spawnWeight: 32,
+            minWeight: 0.15,
+            maxWeight: 0.50,
+            baseReward: 18,
+            spawnWeight: 22,
             strength: 0.65,
             bodyColor: 0x4d7c3f,
             bellyColor: 0xcbd5a1,
             finColor: 0x36532b,
             shape: 'standard',
-            scale: 0.72,
-            desc: 'Loài cá nhỏ nhắn, vảy cứng màu xanh rêu quen thuộc dọc các bờ sông quê.'
+            scale: 0.68,
+            desc: 'Loài cá nhỏ nhắn, vảy cứng màu xanh rêu quen thuộc dọc các mương vườn, bờ sông quê.'
+        },
+
+        // --- NHÓM CỠ TRUNG BÌNH (0.30 kg - 2.60 kg) ---
+        {
+            id: 'that_lat',
+            name: 'Cá Thát Lát',
+            rarity: 'Phổ biến',
+            rarityColor: 'bg-cyan-700 text-white',
+            borderColor: 'border-cyan-400',
+            minWeight: 0.30,
+            maxWeight: 1.10,
+            baseReward: 28,
+            spawnWeight: 18,
+            strength: 0.80,
+            bodyColor: 0x94a3b8,
+            bellyColor: 0xe2e8f0,
+            finColor: 0x64748b,
+            shape: 'knifefish',
+            scale: 0.84,
+            desc: 'Thân dẹt mỏng ánh bạc như lưỡi dao, vây bụng chạy dài uốn lượn mềm mại dưới nước.'
+        },
+        {
+            id: 'bong_tuong',
+            name: 'Cá Bống Tượng',
+            rarity: 'Ít gặp',
+            rarityColor: 'bg-amber-700 text-white',
+            borderColor: 'border-amber-500',
+            minWeight: 0.45,
+            maxWeight: 1.80,
+            baseReward: 52,
+            spawnWeight: 13,
+            strength: 0.95,
+            bodyColor: 0x5c4033,
+            bellyColor: 0xd6c7b2,
+            finColor: 0x3e2723,
+            shape: 'goby',
+            scale: 0.92,
+            desc: 'Thân tròn lẳn phủ hoa văn nâu trầm, ẩn mình dưới gốc cây ven rạch, thịt trắng ngọt.'
+        },
+        {
+            id: 'me_vinh',
+            name: 'Cá Mè Vinh',
+            rarity: 'Phổ biến',
+            rarityColor: 'bg-teal-700 text-white',
+            borderColor: 'border-teal-400',
+            minWeight: 0.50,
+            maxWeight: 2.20,
+            baseReward: 36,
+            spawnWeight: 17,
+            strength: 0.90,
+            bodyColor: 0xcbd5e1,
+            bellyColor: 0xf8fafc,
+            finColor: 0xfb7185,
+            shape: 'diamond',
+            scale: 0.98,
+            desc: 'Thân hình thoi vảy trắng bạc lấp lánh dưới nắng, vây đuôi và vây bụng phớt hồng.'
         },
         {
             id: 'dieu_hong',
@@ -577,88 +672,126 @@
             rarityColor: 'bg-rose-600 text-white',
             borderColor: 'border-rose-400',
             minWeight: 0.60,
-            maxWeight: 1.50,
-            baseReward: 32,
-            spawnWeight: 26,
-            strength: 0.85,
+            maxWeight: 1.80,
+            baseReward: 38,
+            spawnWeight: 18,
+            strength: 0.88,
             bodyColor: 0xf43f5e,
             bellyColor: 0xfecdd3,
             finColor: 0xfb7185,
             shape: 'standard',
-            scale: 0.92,
-            desc: 'Thân ánh hồng rực rỡ dưới nắng, bơi thành từng đàn nhỏ ở tầng nước giữa.'
+            scale: 0.95,
+            desc: 'Sắc hồng cam rực rỡ, bơi thành từng đàn nhỏ ở tầng nước giữa trên sông Tiền, sông Hậu.'
         },
+        {
+            id: 'loc_dong',
+            name: 'Cá Lóc Đồng',
+            rarity: 'Ít gặp',
+            rarityColor: 'bg-emerald-700 text-white',
+            borderColor: 'border-emerald-400',
+            minWeight: 0.70,
+            maxWeight: 2.40,
+            baseReward: 58,
+            spawnWeight: 14,
+            strength: 1.15,
+            bodyColor: 0x1e293b,
+            bellyColor: 0xcbd5e1,
+            finColor: 0x0f172a,
+            shape: 'long',
+            scale: 1.08,
+            desc: 'Đầu dẹt vảy đen nhánh săn mồi dọc đám lục bình ven bờ, cú đớp mồi cực nhạy.'
+        },
+        {
+            id: 'chach_lau',
+            name: 'Cá Chạch Lấu',
+            rarity: 'Quý hiếm',
+            rarityColor: 'bg-yellow-600 text-white',
+            borderColor: 'border-yellow-400',
+            minWeight: 0.60,
+            maxWeight: 2.50,
+            baseReward: 115,
+            spawnWeight: 8,
+            strength: 1.35,
+            bodyColor: 0x292524,
+            bellyColor: 0xfacc15,
+            finColor: 0xeab308,
+            shape: 'eel',
+            scale: 1.16,
+            desc: 'Thân dài thuôn như lươn điểm hoa văn vàng nghệ bắt mắt, chuyên ẩn mình tầng đáy.'
+        },
+        {
+            id: 'tre_vang',
+            name: 'Cá Trê Vàng',
+            rarity: 'Ít gặp',
+            rarityColor: 'bg-amber-600 text-white',
+            borderColor: 'border-amber-400',
+            minWeight: 0.80,
+            maxWeight: 2.60,
+            baseReward: 68,
+            spawnWeight: 12,
+            strength: 1.25,
+            bodyColor: 0xb45309,
+            bellyColor: 0xfde68a,
+            finColor: 0x78350f,
+            shape: 'catfish',
+            scale: 1.12,
+            desc: 'Da trơn vàng óng mượt mà với bộ râu dài nhạy bén, thường kiếm ăn ở tầng đáy sông.'
+        },
+
+        // --- NHÓM CỠ LỚN (1.50 kg - 9.50 kg) ---
         {
             id: 'chep_vang',
             name: 'Cá Chép Vàng',
             rarity: 'Ít gặp',
             rarityColor: 'bg-amber-600 text-white',
             borderColor: 'border-amber-400',
-            minWeight: 1.20,
-            maxWeight: 3.20,
-            baseReward: 65,
-            spawnWeight: 16,
-            strength: 1.15,
+            minWeight: 1.50,
+            maxWeight: 3.80,
+            baseReward: 82,
+            spawnWeight: 11,
+            strength: 1.32,
             bodyColor: 0xeab308,
             bellyColor: 0xfef08a,
             finColor: 0xd97706,
             shape: 'carp',
-            scale: 1.15,
+            scale: 1.24,
             desc: 'Vảy vàng óng ánh như đồng xu, rất khôn ngoan và vùng vẫy mạnh khi mắc câu.'
         },
         {
             id: 'loc_bong',
             name: 'Cá Lóc Bông',
-            rarity: 'Ít gặp',
+            rarity: 'Quý hiếm',
             rarityColor: 'bg-teal-600 text-white',
             borderColor: 'border-teal-400',
-            minWeight: 1.80,
-            maxWeight: 4.50,
-            baseReward: 95,
-            spawnWeight: 12,
-            strength: 1.40,
-            bodyColor: 0x1e3a3a,
-            bellyColor: 0x94a3b8,
+            minWeight: 2.20,
+            maxWeight: 5.80,
+            baseReward: 135,
+            spawnWeight: 9,
+            strength: 1.55,
+            bodyColor: 0x134e4a,
+            bellyColor: 0xe2e8f0,
             finColor: 0x0f766e,
             shape: 'long',
-            scale: 1.32,
-            desc: 'Kẻ săn mồi ẩn nấp gần đám rong rêu, cú đớp mồi cực kỳ dứt khoát và uy lực.'
+            scale: 1.42,
+            desc: 'Kẻ săn mồi cỡ lớn với hoa văn vằn vện oai vệ, cú táp mồi dứt khoát và đầy uy lực.'
         },
         {
-            id: 'tre_vang',
-            name: 'Cá Trê Vàng',
+            id: 'lang_nha',
+            name: 'Cá Lăng Nha',
             rarity: 'Quý hiếm',
             rarityColor: 'bg-purple-600 text-white',
             borderColor: 'border-purple-400',
-            minWeight: 1.00,
-            maxWeight: 2.80,
-            baseReward: 130,
-            spawnWeight: 8,
-            strength: 1.50,
-            bodyColor: 0xb45309,
-            bellyColor: 0xfde68a,
-            finColor: 0x78350f,
-            shape: 'catfish',
-            scale: 1.18,
-            desc: 'Da trơn bóng mượt với bộ râu dài nhạy bén, thường kiếm ăn ở tầng đáy sông.'
-        },
-        {
-            id: 'ca_tra',
-            name: 'Cá Tra Sông Hậu',
-            rarity: 'Quý hiếm',
-            rarityColor: 'bg-indigo-600 text-white',
-            borderColor: 'border-indigo-400',
-            minWeight: 6.00,
-            maxWeight: 8.00,
-            baseReward: 220,
-            spawnWeight: 9,
-            strength: 1.85,
+            minWeight: 2.00,
+            maxWeight: 6.20,
+            baseReward: 165,
+            spawnWeight: 7,
+            strength: 1.65,
             bodyColor: 0x475569,
-            bellyColor: 0xf1f5f9,
-            finColor: 0x334155,
-            shape: 'pangasius',
-            scale: 1.65,
-            desc: 'Đặc sản trứ danh vùng sông nước nặng từ 6kg đến 8kg, lưng xám xanh bụng bạc, ghì đáy cực khỏe.'
+            bellyColor: 0xe2e8f0,
+            finColor: 0xef4444,
+            shape: 'catfish',
+            scale: 1.46,
+            desc: 'Cá da trơn đặc sản vùng ngã ba sông sâu, lưng xám xanh và vây đuôi đỏ cam rực rỡ.'
         },
         {
             id: 'tai_tuong',
@@ -668,46 +801,113 @@
             borderColor: 'border-sky-300',
             minWeight: 3.50,
             maxWeight: 7.50,
-            baseReward: 280,
-            spawnWeight: 4,
-            strength: 2.05,
+            baseReward: 240,
+            spawnWeight: 5,
+            strength: 1.85,
             bodyColor: 0x334155,
             bellyColor: 0x94a3b8,
             finColor: 0x0284c7,
             shape: 'disc',
-            scale: 1.55,
+            scale: 1.56,
             desc: 'Thân hình dẹt tròn to lớn như chiếc quạt mo, sức ghì nước nặng tựa tảng đá.'
         },
         {
-            id: 'chep_hoa_rong',
-            name: 'Cá Chép Hóa Rồng',
+            id: 'ca_tra',
+            name: 'Cá Tra Sông Hậu',
+            rarity: 'Quý hiếm',
+            rarityColor: 'bg-indigo-600 text-white',
+            borderColor: 'border-indigo-400',
+            minWeight: 6.00,
+            maxWeight: 8.00,
+            baseReward: 225,
+            spawnWeight: 8,
+            strength: 1.88,
+            bodyColor: 0x475569,
+            bellyColor: 0xf1f5f9,
+            finColor: 0x334155,
+            shape: 'pangasius',
+            scale: 1.66,
+            desc: 'Đặc sản trứ danh vùng sông nước nặng từ 6kg đến 8kg, lưng xám xanh bụng bạc, ghì đáy cực khỏe.'
+        },
+        {
+            id: 'bong_lau',
+            name: 'Cá Bông Lau',
+            rarity: 'Cực hiếm',
+            rarityColor: 'bg-cyan-600 text-white',
+            borderColor: 'border-cyan-300',
+            minWeight: 4.00,
+            maxWeight: 9.50,
+            baseReward: 320,
+            spawnWeight: 4,
+            strength: 2.02,
+            bodyColor: 0x64748b,
+            bellyColor: 0xffffff,
+            finColor: 0x38bdf8,
+            shape: 'pangasius',
+            scale: 1.76,
+            desc: 'Thân thuôn dài trắng bạc ánh xanh ngọc, loài cá da trơn quý giá bậc nhất sông Cửu Long.'
+        },
+
+        // --- NHÓM THỦY QUÁI KHỔNG LỒ & HUYỀN THOẠI (14.0 kg - 35.0 kg) ---
+        {
+            id: 'ca_tra_dau',
+            name: 'Cá Tra Dầu',
+            rarity: 'Cực hiếm',
+            rarityColor: 'bg-rose-700 text-white',
+            borderColor: 'border-rose-400',
+            minWeight: 14.00,
+            maxWeight: 28.00,
+            baseReward: 540,
+            spawnWeight: 2.5,
+            strength: 2.35,
+            bodyColor: 0x1e293b,
+            bellyColor: 0xcbd5e1,
+            finColor: 0x0f172a,
+            shape: 'pangasius',
+            scale: 2.15,
+            desc: 'Thủy quái khổng lồ của dòng Mekong với chiếc đầu to bè, lực kéo mạnh như trâu mộng!'
+        },
+        {
+            id: 'ca_ho',
+            name: 'Cá Hô Khổng Lồ',
             rarity: 'Huyền thoại',
             rarityColor: 'bg-gradient-to-r from-amber-500 to-red-600 text-white',
             borderColor: 'border-amber-300',
-            minWeight: 8.00,
-            maxWeight: 15.00,
-            baseReward: 650,
-            spawnWeight: 2,
-            strength: 2.45,
-            bodyColor: 0xdc2626,
+            minWeight: 16.00,
+            maxWeight: 35.00,
+            baseReward: 850,
+            spawnWeight: 1.5,
+            strength: 2.60,
+            bodyColor: 0x92400e,
             bellyColor: 0xfbbf24,
-            finColor: 0xf59e0b,
-            shape: 'dragon',
-            scale: 1.85,
-            desc: 'Thủy thần huyền thoại của dòng sông, toàn thân tỏa hào quang vàng đỏ rực rỡ!'
+            finColor: 0xd97706,
+            shape: 'giant_carp',
+            scale: 2.35,
+            desc: 'Vua của các loài cá có vảy vùng sông nước Cửu Long, vảy to như đồng xu đồng ánh vàng rực rỡ!'
         }
     ];
 
     /**
-     * Tạo mô hình 3D ghép khối chi tiết cho từng loài cá
+     * Phân loại nhãn kích thước trực quan dựa theo cân nặng
      */
-    function createFishMesh(species) {
+    function getFishSizeCategory(weight) {
+        if (weight < 0.25) return 'Cỡ siêu nhỏ';
+        if (weight < 0.80) return 'Cỡ nhỏ';
+        if (weight < 2.80) return 'Cỡ trung bình';
+        if (weight < 10.0) return 'Cỡ lớn';
+        return 'Khổng lồ';
+    }
+
+    /**
+     * Tạo mô hình 3D ghép khối chi tiết cho từng loài cá (hỗ trợ tỷ lệ kích thước theo cân nặng)
+     */
+    function createFishMesh(species, weightRatio = 0.5) {
         const group = new THREE.Group();
 
         const bodyMat = new THREE.MeshStandardMaterial({
             color: species.bodyColor,
             roughness: 0.35,
-            metalness: species.id === 'chep_hoa_rong' ? 0.55 : 0.15
+            metalness: species.id === 'ca_ho' || species.id === 'ca_linh' ? 0.45 : 0.15
         });
         const bellyMat = new THREE.MeshStandardMaterial({
             color: species.bellyColor,
@@ -723,43 +923,136 @@
         let bodyLength = 1.0;
 
         if (species.shape === 'pangasius') {
-            // Tạo hình Cá Tra thuôn dài hình ngư lôi, đầu dẹt rộng, lưng xám xanh, bụng trắng bạc
-            bodyLength = 1.35;
+            // Cá Tra Sông Hậu, Cá Bông Lau, Cá Tra Dầu: Thân ngư lôi, đầu dẹt rộng, lưng xám xanh, bụng bạc
+            bodyLength = 1.38;
             const bodyGeo = new THREE.SphereGeometry(0.42, 20, 16);
-            bodyGeo.scale(1.65, 0.58, 0.54);
+            bodyGeo.scale(1.68, 0.58, 0.54);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            // Bụng trắng bạc đặc trưng của cá tra
             const bellyGeo = new THREE.SphereGeometry(0.41, 18, 14);
-            bellyGeo.scale(1.56, 0.44, 0.52);
+            bellyGeo.scale(1.58, 0.44, 0.52);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0.02, -0.09, 0);
             group.add(belly);
 
-            // Đầu dẹt rộng phía trước
             const headGeo = new THREE.SphereGeometry(0.32, 16, 12);
-            headGeo.scale(1.15, 0.48, 0.72);
+            headGeo.scale(1.18, 0.48, species.id === 'ca_tra_dau' ? 0.86 : 0.72);
             const head = new THREE.Mesh(headGeo, bodyMat);
             head.position.set(0.48, -0.02, 0);
             group.add(head);
 
-            // Vây lưng cao nhọn
             const dorsalGeo = new THREE.ConeGeometry(0.14, 0.36, 4);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(0.08, 0.30, 0);
             dorsal.rotation.z = -0.35;
             group.add(dorsal);
 
-            // Vây hậu môn chạy dài dưới bụng
             const analGeo = new THREE.BoxGeometry(0.48, 0.11, 0.03);
             const analFin = new THREE.Mesh(analGeo, finMat);
             analFin.position.set(-0.24, -0.22, 0);
             analFin.rotation.z = 0.25;
             group.add(analFin);
 
+        } else if (species.shape === 'knifefish') {
+            // Cá Thát Lát: Thân dẹt mỏng như lưỡi dao, vây hậu môn dài chạy dọc bụng
+            bodyLength = 1.25;
+            const bodyGeo = new THREE.SphereGeometry(0.42, 18, 14);
+            bodyGeo.scale(1.55, 0.62, 0.24);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            const bellyFinGeo = new THREE.BoxGeometry(0.85, 0.15, 0.02);
+            const bellyFin = new THREE.Mesh(bellyFinGeo, finMat);
+            bellyFin.position.set(-0.15, -0.24, 0);
+            bellyFin.rotation.z = 0.16;
+            group.add(bellyFin);
+
+            const dorsalGeo = new THREE.ConeGeometry(0.08, 0.22, 4);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(-0.08, 0.28, 0);
+            dorsal.rotation.z = -0.3;
+            group.add(dorsal);
+
+        } else if (species.shape === 'gourami') {
+            // Cá Sặc Rằn: Thân bầu dục dẹt + sọc rằn ngang đặc trưng
+            bodyLength = 0.96;
+            const bodyGeo = new THREE.SphereGeometry(0.42, 18, 14);
+            bodyGeo.scale(1.22, 0.72, 0.32);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            // Các sọc rằn dọc thân
+            const stripeGeo = new THREE.BoxGeometry(0.055, 0.42, 0.29);
+            [-0.22, -0.06, 0.10, 0.24].forEach(sx => {
+                const stripe = new THREE.Mesh(stripeGeo, finMat);
+                stripe.position.set(sx, 0, 0);
+                stripe.rotation.z = -0.18;
+                group.add(stripe);
+            });
+
+            const dorsalGeo = new THREE.BoxGeometry(0.45, 0.14, 0.025);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(-0.06, 0.30, 0);
+            group.add(dorsal);
+
+        } else if (species.shape === 'diamond') {
+            // Cá Mè Vinh: Thân hình thoi cao ánh bạc, vây đuôi hồng
+            bodyLength = 1.04;
+            const bodyGeo = new THREE.SphereGeometry(0.44, 18, 14);
+            bodyGeo.scale(1.24, 0.80, 0.38);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            const dorsalGeo = new THREE.ConeGeometry(0.18, 0.36, 4);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(0.0, 0.38, 0);
+            dorsal.rotation.z = -0.28;
+            group.add(dorsal);
+
+        } else if (species.shape === 'goby') {
+            // Cá Bống Tượng: Thân trụ tròn chắc nịch, đầu to
+            bodyLength = 1.15;
+            const bodyGeo = new THREE.SphereGeometry(0.40, 18, 14);
+            bodyGeo.scale(1.45, 0.56, 0.54);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            const bellyGeo = new THREE.SphereGeometry(0.38, 14, 12);
+            bellyGeo.scale(1.36, 0.38, 0.50);
+            const belly = new THREE.Mesh(bellyGeo, bellyMat);
+            belly.position.set(0, -0.09, 0);
+            group.add(belly);
+
+            const dorsalGeo = new THREE.BoxGeometry(0.55, 0.15, 0.03);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(-0.08, 0.24, 0);
+            group.add(dorsal);
+
+        } else if (species.shape === 'eel') {
+            // Cá Chạch Lấu: Thân dài thuôn như lươn điểm đốm vàng
+            bodyLength = 1.55;
+            const bodyGeo = new THREE.SphereGeometry(0.34, 18, 14);
+            bodyGeo.scale(2.15, 0.42, 0.38);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            const spotGeo = new THREE.SphereGeometry(0.045, 8, 8);
+            [-0.42, -0.18, 0.06, 0.28].forEach((sx, idx) => {
+                [-1, 1].forEach(side => {
+                    const spot = new THREE.Mesh(spotGeo, bellyMat);
+                    spot.position.set(sx, (idx % 2 === 0 ? 0.03 : -0.03), side * 0.12);
+                    group.add(spot);
+                });
+            });
+
+            const dorsalGeo = new THREE.BoxGeometry(0.95, 0.11, 0.025);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(-0.14, 0.16, 0);
+            group.add(dorsal);
+
         } else if (species.shape === 'long' || species.shape === 'catfish') {
-            // Cá Lóc Bông & Cá Trê Vàng: Thân dài thuôn trụ
+            // Cá Lóc Đồng, Cá Lóc Bông, Cá Trê Vàng, Cá Lăng Nha: Thân dài thuôn trụ
             bodyLength = 1.25;
             const bodyGeo = new THREE.SphereGeometry(0.4, 18, 14);
             bodyGeo.scale(1.6, 0.5, 0.48);
@@ -772,7 +1065,6 @@
             belly.position.set(0, -0.08, 0);
             group.add(belly);
 
-            // Vây lưng dài
             const dorsalGeo = new THREE.BoxGeometry(0.65, 0.14, 0.03);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(-0.08, 0.22, 0);
@@ -792,48 +1084,56 @@
             dorsal.rotation.z = -0.35;
             group.add(dorsal);
 
-        } else if (species.shape === 'dragon') {
-            // Cá Chép Hóa Rồng: Thân oai vệ + sừng + hào quang vàng
-            bodyLength = 1.3;
-            const bodyGeo = new THREE.SphereGeometry(0.44, 20, 16);
-            bodyGeo.scale(1.5, 0.65, 0.52);
+        } else if (species.shape === 'giant_carp') {
+            // Cá Hô Khổng Lồ: Thân vạm vỡ, đầu lớn, vảy ánh đồng vàng + hào quang huyền thoại
+            bodyLength = 1.32;
+            const bodyGeo = new THREE.SphereGeometry(0.46, 20, 16);
+            bodyGeo.scale(1.48, 0.72, 0.56);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.42, 16, 12);
-            bellyGeo.scale(1.4, 0.42, 0.48);
+            const bellyGeo = new THREE.SphereGeometry(0.44, 16, 12);
+            bellyGeo.scale(1.38, 0.46, 0.52);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0, -0.09, 0);
+            belly.position.set(0, -0.10, 0);
             group.add(belly);
 
-            // Vây lưng rồng sắc nhọn
-            const dorsalGeo = new THREE.ConeGeometry(0.24, 0.45, 4);
+            const headGeo = new THREE.SphereGeometry(0.35, 16, 12);
+            headGeo.scale(1.05, 0.68, 0.72);
+            const head = new THREE.Mesh(headGeo, bodyMat);
+            head.position.set(0.42, -0.02, 0);
+            group.add(head);
+
+            const dorsalGeo = new THREE.ConeGeometry(0.24, 0.44, 4);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(0, 0.36, 0);
+            dorsal.position.set(-0.02, 0.38, 0);
             dorsal.rotation.z = -0.3;
             group.add(dorsal);
 
-            // Cặp sừng rồng vàng trên đầu
-            const hornGeo = new THREE.ConeGeometry(0.035, 0.32, 6);
-            [-1, 1].forEach(side => {
-                const horn = new THREE.Mesh(hornGeo, bellyMat);
-                horn.position.set(0.36, 0.28, side * 0.11);
-                horn.rotation.z = 0.65;
-                horn.rotation.x = side * 0.25;
-                group.add(horn);
-            });
-
-            // Vòng hào quang huyền thoại
-            const auraGeo = new THREE.RingGeometry(0.55, 0.63, 24);
+            const auraGeo = new THREE.RingGeometry(0.58, 0.66, 24);
             const auraMat = new THREE.MeshBasicMaterial({
                 color: 0xfbbf24,
                 side: THREE.DoubleSide,
                 transparent: true,
-                opacity: 0.55
+                opacity: 0.45
             });
             const aura = new THREE.Mesh(auraGeo, auraMat);
             aura.rotation.y = Math.PI / 2;
             group.add(aura);
+
+        } else if (species.shape === 'tiny_silver') {
+            // Cá Linh Mùa Nước Nổi: Thân mảnh mai ánh bạc
+            bodyLength = 0.92;
+            const bodyGeo = new THREE.SphereGeometry(0.36, 14, 12);
+            bodyGeo.scale(1.42, 0.54, 0.34);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            const dorsalGeo = new THREE.ConeGeometry(0.12, 0.24, 4);
+            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+            dorsal.position.set(0, 0.22, 0);
+            dorsal.rotation.z = -0.3;
+            group.add(dorsal);
 
         } else {
             // Cá Rô Đồng, Diêu Hồng, Chép Vàng: Dáng cá chuẩn cân đối
@@ -860,8 +1160,8 @@
         const tailPivot = new THREE.Group();
         tailPivot.position.set(-bodyLength * 0.48, 0, 0);
 
-        if (species.shape === 'pangasius') {
-            // Đuôi chẻ chữ V đặc trưng của Cá Tra
+        if (species.shape === 'pangasius' || species.shape === 'diamond') {
+            // Đuôi chẻ chữ V sắc nét
             const upperLobeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
             const upperLobe = new THREE.Mesh(upperLobeGeo, finMat);
             upperLobe.position.set(-0.18, 0.13, 0);
@@ -924,9 +1224,9 @@
             group.add(eye);
         });
 
-        // Râu đặc trưng cho Cá Trê Vàng, Cá Tra & Cá Chép Hóa Rồng
-        if (species.id === 'tre_vang' || species.id === 'chep_hoa_rong' || species.id === 'ca_tra') {
-            const whiskerLen = species.id === 'tre_vang' ? 0.38 : 0.26;
+        // Râu đặc trưng cho các loài cá da trơn (Cá Trê Vàng, Cá Lăng Nha, Cá Tra, Cá Bông Lau, Cá Tra Dầu)
+        if (species.shape === 'catfish' || species.shape === 'pangasius') {
+            const whiskerLen = species.shape === 'catfish' ? 0.38 : 0.26;
             const whiskerGeo = new THREE.CylinderGeometry(0.012, 0.004, whiskerLen, 6);
             [-1, 1].forEach(side => {
                 const whisker = new THREE.Mesh(whiskerGeo, finMat);
@@ -937,7 +1237,9 @@
             });
         }
 
-        group.scale.setScalar(species.scale);
+        // Điều chỉnh tỷ lệ kích thước theo cả giống cá lẫn cân nặng thực tế của từng con
+        const dynamicWeightScale = 0.84 + Math.max(0, Math.min(1, weightRatio)) * 0.34;
+        group.scale.setScalar(species.scale * dynamicWeightScale);
         return group;
     }
 
@@ -993,7 +1295,7 @@
 
         load() {
             try {
-                const raw = localStorage.getItem('can_thu_song_que_3d_v2');
+                const raw = localStorage.getItem('can_thu_song_que_3d_v3') || localStorage.getItem('can_thu_song_que_3d_v2');
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (typeof data.coins === 'number') this.coins = data.coins;
@@ -1020,7 +1322,7 @@
 
         save() {
             try {
-                localStorage.setItem('can_thu_song_que_3d_v2', JSON.stringify({
+                localStorage.setItem('can_thu_song_que_3d_v3', JSON.stringify({
                     coins: this.coins,
                     totalCaught: this.totalCaught,
                     upgrades: this.upgrades,
@@ -1085,7 +1387,7 @@
                 fishWeight = Number((chosen.minWeight + Math.random() * span).toFixed(2));
             }
 
-            const weightFactor = 0.85 + ((fishWeight - chosen.minWeight) / Math.max(0.1, chosen.maxWeight - chosen.minWeight)) * 0.45;
+            const weightFactor = 0.85 + ((fishWeight - chosen.minWeight) / Math.max(0.05, chosen.maxWeight - chosen.minWeight)) * 0.45;
             const reward = Math.round(chosen.baseReward * weightFactor * (isPerfectCast ? 1.2 : 1.0));
 
             return {
@@ -1465,16 +1767,20 @@
         }
 
         spawnAmbientFishes() {
-            // Thả 12 con cá bơi lội tự nhiên dưới làn nước sông
-            for (let i = 0; i < 12; i++) {
+            // Thả 20 con cá nước ngọt Miền Tây đủ kích thước lớn nhỏ bơi lội dưới lòng sông
+            for (let i = 0; i < 20; i++) {
                 const sp = FISH_SPECIES[i % FISH_SPECIES.length];
-                const mesh = createFishMesh(sp);
-                mesh.scale.multiplyScalar(0.68);
+                const mesh = createFishMesh(sp, (i % 5) / 4);
+                // Giữ tỷ lệ lớn nhỏ rõ rệt giữa cá linh/cá sặc với cá tra/cá hô dưới đáy sông
+                mesh.scale.multiplyScalar(0.58);
                 const dir = i % 2 === 0 ? 1 : -1;
+                const depthY = sp.minWeight >= 4.0
+                    ? (-0.95 - Math.random() * 0.45) // Cá lớn bơi tầng sâu
+                    : (-0.32 - Math.random() * 0.55); // Cá nhỏ và trung bình bơi tầng nông/giữa
                 mesh.position.set(
-                    (Math.random() - 0.5) * 26,
-                    -0.55 - Math.random() * 0.75,
-                    -3.5 - Math.random() * 19
+                    (Math.random() - 0.5) * 28,
+                    depthY,
+                    -3.2 - Math.random() * 21
                 );
                 mesh.rotation.y = dir === 1 ? 0 : Math.PI;
 
@@ -1482,7 +1788,7 @@
                 this.ambientFishes.push({
                     mesh,
                     dir,
-                    speed: 1.2 + Math.random() * 1.4,
+                    speed: (sp.minWeight >= 6.0 ? 0.85 : 1.35) + Math.random() * 1.1,
                     phase: Math.random() * Math.PI * 2
                 });
             }
@@ -1657,17 +1963,23 @@
             this.active = false;
         }
 
-        showFish(species) {
+        showFish(species, weight = species.minWeight) {
             if (this.fishGroup) {
                 this.scene.remove(this.fishGroup);
             }
-            this.fishGroup = createFishMesh(species);
-            // Cân chỉnh kích thước hiển thị vừa vặn trong khung xem trước
+            const span = Math.max(0.05, species.maxWeight - species.minWeight);
+            const weightRatio = Math.max(0, Math.min(1, (weight - species.minWeight) / span));
+            this.fishGroup = createFishMesh(species, weightRatio);
+
+            // Chuẩn hóa khung hình nhưng vẫn thể hiện rõ sự chênh lệch kích thước giữa cá nhỏ (0.05kg) và cá khổng lồ (35kg)
             const box = new THREE.Box3().setFromObject(this.fishGroup);
             const size = new THREE.Vector3();
             box.getSize(size);
             const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const normScale = 1.65 / maxDim;
+
+            // Ánh xạ cân nặng theo thang logarit mượt từ 0.82 (siêu nhỏ) đến 2.15 (khổng lồ)
+            const sizeVisualFactor = Math.min(2.15, Math.max(0.82, 0.92 + Math.log10(Math.max(0.05, weight) * 6) * 0.52));
+            const normScale = sizeVisualFactor / maxDim;
             this.fishGroup.scale.multiplyScalar(normScale);
 
             this.scene.add(this.fishGroup);
@@ -1937,16 +2249,17 @@
             const badge = document.getElementById('catch-rarity-badge');
 
             badge.className = `px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-2 ${species.rarityColor}`;
-            badge.textContent = species.rarity;
+            badge.textContent = `${species.rarity} • ${getFishSizeCategory(weight)}`;
 
             card.classList.remove('legendary-glow');
-            if (species.id === 'chep_hoa_rong' || species.id === 'ca_tra' || species.id === 'tai_tuong') {
+            if (['Cực hiếm', 'Huyền thoại'].includes(species.rarity) || weight >= 6.0) {
                 card.classList.add('legendary-glow');
             }
 
             document.getElementById('catch-fish-name').textContent = species.name;
             document.getElementById('catch-fish-desc').textContent = species.desc;
             document.getElementById('catch-weight').textContent = `${weight.toFixed(2)} kg`;
+            document.getElementById('catch-size-label').textContent = getFishSizeCategory(weight);
             document.getElementById('catch-reward').textContent = `+${reward} Xu`;
 
             const recTag = document.getElementById('new-record-tag');
@@ -1957,7 +2270,7 @@
             }
 
             modal.classList.remove('hidden');
-            this.preview.showFish(species);
+            this.preview.showFish(species, weight);
         }
 
         renderShopModal() {
@@ -2020,9 +2333,16 @@
             const grid = document.getElementById('dex-grid');
             grid.innerHTML = '';
 
+            const unlockedCount = FISH_SPECIES.filter(sp => (this.state.caughtStats[sp.id]?.count || 0) > 0).length;
+            const subtitle = document.getElementById('dex-progress-subtitle');
+            if (subtitle) {
+                subtitle.textContent = `Đã khám phá ${unlockedCount}/${FISH_SPECIES.length} loài cá nước ngọt Miền Tây`;
+            }
+
             FISH_SPECIES.forEach(sp => {
                 const stat = this.state.caughtStats[sp.id];
                 const unlocked = stat.count > 0;
+                const avgSizeLabel = getFishSizeCategory((sp.minWeight + sp.maxWeight) / 2);
 
                 const card = document.createElement('div');
                 card.className = `rounded-2xl p-3.5 border ${
@@ -2032,19 +2352,24 @@
                 card.innerHTML = `
                     <div class="flex justify-between items-start gap-2">
                         <div>
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${sp.rarityColor} mb-1">
-                                ${sp.rarity}
-                            </span>
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${sp.rarityColor}">
+                                    ${sp.rarity}
+                                </span>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                    ${avgSizeLabel}
+                                </span>
+                            </div>
                             <h3 class="font-extrabold text-white text-base">
                                 ${unlocked ? sp.name : '??? (Chưa khám phá)'}
                             </h3>
                         </div>
-                        <div class="text-right text-xs font-bold text-amber-300">
+                        <div class="text-right text-xs font-bold text-amber-300 shrink-0">
                             ~${sp.baseReward} Xu
                         </div>
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        ${unlocked ? sp.desc : `Loài cá nặng khoảng ${sp.minWeight.toFixed(1)}kg - ${sp.maxWeight.toFixed(1)}kg đang bơi dưới sông.`}
+                        ${unlocked ? sp.desc : `Loài cá nặng khoảng ${sp.minWeight.toFixed(2)}kg - ${sp.maxWeight.toFixed(2)}kg đang bơi dưới sông.`}
                     </p>
                     <div class="pt-2 border-t border-slate-800 flex justify-between text-[11px] font-semibold text-slate-300">
                         <span>Đã bắt: <strong class="text-emerald-300">${stat.count} con</strong></span>
