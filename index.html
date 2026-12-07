@@ -551,6 +551,353 @@
     const sound = new SoundEngine();
 
     // ============================================================================
+    // 1.5. TRÌNH TẠO KẾT CẤU & VẬT LIỆU SIÊU THỰC (PROCEDURAL PBR TEXTURES)
+    // ============================================================================
+    class RealisticTextures {
+        constructor() {
+            this.cache = {};
+        }
+
+        hexToRgb(hex) {
+            return {
+                r: (hex >> 16) & 255,
+                g: (hex >> 8) & 255,
+                b: hex & 255
+            };
+        }
+
+        rgbStr(rgb, alpha = 1, delta = 0) {
+            const r = Math.min(255, Math.max(0, Math.round(rgb.r + delta)));
+            const g = Math.min(255, Math.max(0, Math.round(rgb.g + delta)));
+            const b = Math.min(255, Math.max(0, Math.round(rgb.b + delta)));
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * Tạo vật liệu da/vảy cá 3D chân thực (Diffuse + Bump Map + độ bóng ướt nước)
+         */
+        getFishMaterials(species) {
+            if (this.cache[species.id]) return this.cache[species.id];
+
+            const size = 256;
+            const diffCanvas = document.createElement('canvas');
+            diffCanvas.width = size;
+            diffCanvas.height = size;
+            const ctx = diffCanvas.getContext('2d');
+
+            const bumpCanvas = document.createElement('canvas');
+            bumpCanvas.width = size;
+            bumpCanvas.height = size;
+            const bCtx = bumpCanvas.getContext('2d');
+
+            const topRgb = this.hexToRgb(species.bodyColor);
+            const botRgb = this.hexToRgb(species.bellyColor);
+
+            // Nền chuyển sắc tự nhiên từ lưng sẫm xuống bụng sáng bạc
+            const grad = ctx.createLinearGradient(0, 0, 0, size);
+            grad.addColorStop(0.0, this.rgbStr(topRgb, 1, -28));
+            grad.addColorStop(0.45, this.rgbStr(topRgb, 1, 5));
+            grad.addColorStop(0.72, this.rgbStr(botRgb, 1, -10));
+            grad.addColorStop(1.0, this.rgbStr(botRgb, 1, 18));
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Nền bump map trung tính
+            bCtx.fillStyle = '#808080';
+            bCtx.fillRect(0, 0, size, size);
+
+            // Hoa văn đặc trưng từng loài (sọc rằn, đốm bông, vằn lóc)
+            if (species.id === 'sac_ran' || species.id === 'loc_bong' || species.id === 'loc_dong') {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+                for (let x = 12; x < size; x += 28) {
+                    ctx.beginPath();
+                    ctx.ellipse(x, size * 0.42, 8, size * 0.34, 0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (species.id === 'chach_lau') {
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.65)';
+                for (let i = 0; i < 36; i++) {
+                    const sx = (i * 43) % size;
+                    const sy = 40 + ((i * 67) % (size - 80));
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 6 + (i % 4), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (species.id === 'bong_tuong') {
+                ctx.fillStyle = 'rgba(28, 25, 23, 0.32)';
+                for (let i = 0; i < 24; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse((i * 53) % size, 35 + ((i * 71) % (size - 70)), 14, 9, 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Vẽ lớp vảy cá xếp ngói hoặc da trơn bóng mượt
+            const isScaleless = ['catfish', 'pangasius', 'eel'].includes(species.shape);
+            if (!isScaleless) {
+                const scaleR = species.id === 'ca_ho' ? 16 : 11;
+                for (let row = 0; row < size / (scaleR * 0.75); row++) {
+                    const y = row * scaleR * 0.75;
+                    const offsetX = (row % 2) * (scaleR * 0.5);
+                    for (let col = -1; col < size / scaleR + 2; col++) {
+                        const x = col * scaleR + offsetX;
+                        // Viền vảy ánh xà cừ
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.arc(x, y, scaleR * 0.52, -0.35 * Math.PI, 0.35 * Math.PI);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+                        ctx.beginPath();
+                        ctx.arc(x + 1, y + 1, scaleR * 0.52, -0.35 * Math.PI, 0.35 * Math.PI);
+                        ctx.stroke();
+
+                        // Nổi khối vảy trên bump map
+                        const bGrad = bCtx.createRadialGradient(x, y, 1, x, y, scaleR * 0.55);
+                        bGrad.addColorStop(0, '#d4d4d4');
+                        bGrad.addColorStop(0.8, '#8a8a8a');
+                        bGrad.addColorStop(1, '#4a4a4a');
+                        bCtx.fillStyle = bGrad;
+                        bCtx.beginPath();
+                        bCtx.arc(x, y, scaleR * 0.5, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+                }
+            } else {
+                // Da trơn cá tra, cá trê, cá lăng: vân lỗ chân lông siêu mịn & ánh nhớt tự nhiên
+                for (let i = 0; i < 400; i++) {
+                    const x = (i * 73) % size;
+                    const y = (i * 137) % size;
+                    bCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+                    bCtx.fillRect(x, y, 2, 2);
+                }
+            }
+
+            // Đường bên chạy dọc thân cá (Lateral line)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, size * 0.48);
+            ctx.quadraticCurveTo(size * 0.5, size * 0.53, size, size * 0.48);
+            ctx.stroke();
+
+            const diffTex = new THREE.CanvasTexture(diffCanvas);
+            diffTex.encoding = THREE.sRGBEncoding;
+            const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+
+            const bodyMat = new THREE.MeshPhysicalMaterial({
+                map: diffTex,
+                bumpMap: bumpTex,
+                bumpScale: isScaleless ? 0.008 : 0.025,
+                roughness: isScaleless ? 0.22 : 0.28,
+                metalness: species.id === 'ca_ho' || species.id === 'ca_linh' ? 0.35 : 0.12,
+                clearcoat: 0.72,
+                clearcoatRoughness: 0.16
+            });
+
+            const bellyMat = new THREE.MeshPhysicalMaterial({
+                color: species.bellyColor,
+                roughness: 0.26,
+                metalness: 0.1,
+                clearcoat: 0.65,
+                clearcoatRoughness: 0.18
+            });
+
+            const finMat = new THREE.MeshPhysicalMaterial({
+                color: species.finColor,
+                roughness: 0.35,
+                transparent: true,
+                opacity: 0.88,
+                side: THREE.DoubleSide
+            });
+
+            const mats = { bodyMat, bellyMat, finMat };
+            this.cache[species.id] = mats;
+            return mats;
+        }
+
+        /**
+         * Kết cấu gợn sóng li ti trên mặt nước sông
+         */
+        getWaterBumpTexture() {
+            if (this.cache.waterBump) return this.cache.waterBump;
+            const size = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const img = ctx.createImageData(size, size);
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const nx = (x / size) * Math.PI * 2;
+                    const ny = (y / size) * Math.PI * 2;
+                    const v1 = Math.sin(nx * 6 + Math.cos(ny * 4) * 1.4);
+                    const v2 = Math.cos(ny * 10 + Math.sin(nx * 5) * 1.2);
+                    const v3 = Math.sin((nx + ny) * 14);
+                    const val = Math.floor(((v1 * 0.45 + v2 * 0.35 + v3 * 0.2) * 0.5 + 0.5) * 255);
+                    const idx = (y * size + x) * 4;
+                    img.data[idx] = val;
+                    img.data[idx + 1] = val;
+                    img.data[idx + 2] = val;
+                    img.data[idx + 3] = 255;
+                }
+            }
+            ctx.putImageData(img, 0, 0);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(9, 14);
+            this.cache.waterBump = tex;
+            return tex;
+        }
+
+        /**
+         * Kết cấu gỗ tự nhiên cho cầu bến câu
+         */
+        getWoodMaterial() {
+            if (this.cache.woodMat) return this.cache.woodMat;
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#6b4226';
+            ctx.fillRect(0, 0, size, size);
+
+            for (let y = 0; y < size; y += 2) {
+                const wave = Math.sin(y * 0.14) * 14;
+                ctx.fillStyle = y % 4 === 0 ? 'rgba(42, 24, 12, 0.26)' : 'rgba(146, 98, 57, 0.18)';
+                ctx.fillRect(0, y, size, 1.5);
+                ctx.fillStyle = 'rgba(30, 16, 8, 0.14)';
+                ctx.fillRect((y * 7 + wave + size) % size, y, 42, 1);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            const mat = new THREE.MeshStandardMaterial({
+                map: tex,
+                bumpMap: tex,
+                bumpScale: 0.025,
+                roughness: 0.82,
+                metalness: 0.05
+            });
+            this.cache.woodMat = mat;
+            return mat;
+        }
+
+        /**
+         * Kết cấu đất phù sa & thảm cỏ tự nhiên hai bên bờ sông
+         */
+        getGrassMaterial(isDark = false) {
+            const key = isDark ? 'grassDark' : 'grassLight';
+            if (this.cache[key]) return this.cache[key];
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = isDark ? '#2d4c2b' : '#3b6434';
+            ctx.fillRect(0, 0, size, size);
+
+            for (let i = 0; i < 2400; i++) {
+                const x = (i * 97) % size;
+                const y = (i * 53) % size;
+                const tone = i % 4;
+                if (tone === 0) ctx.fillStyle = 'rgba(92, 68, 44, 0.35)'; // Đất phù sa
+                else if (tone === 1) ctx.fillStyle = 'rgba(74, 124, 54, 0.45)';
+                else if (tone === 2) ctx.fillStyle = 'rgba(34, 62, 30, 0.45)';
+                else ctx.fillStyle = 'rgba(116, 158, 72, 0.28)';
+                ctx.fillRect(x, y, 3, 6);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(10, 10);
+            tex.encoding = THREE.sRGBEncoding;
+
+            const mat = new THREE.MeshStandardMaterial({
+                map: tex,
+                bumpMap: tex,
+                bumpScale: 0.04,
+                roughness: 0.92
+            });
+            this.cache[key] = mat;
+            return mat;
+        }
+
+        /**
+         * Kết cấu bầu trời quang học (Ban Ngày / Hoàng Hôn / Đêm Trăng)
+         */
+        getSkyTexture(mode) {
+            const key = `sky_${mode}`;
+            if (this.cache[key]) return this.cache[key];
+            const w = 512;
+            const h = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            if (mode === 'day') {
+                grad.addColorStop(0.0, '#1d4ed8');
+                grad.addColorStop(0.32, '#3b82f6');
+                grad.addColorStop(0.52, '#93c5fd');
+                grad.addColorStop(0.62, '#e0f2fe');
+                grad.addColorStop(1.0, '#bae6fd');
+            } else if (mode === 'sunset') {
+                grad.addColorStop(0.0, '#1e1b4b');
+                grad.addColorStop(0.28, '#7c2d12');
+                grad.addColorStop(0.46, '#ea580c');
+                grad.addColorStop(0.56, '#fbbf24');
+                grad.addColorStop(1.0, '#fed7aa');
+            } else {
+                grad.addColorStop(0.0, '#020617');
+                grad.addColorStop(0.35, '#090d16');
+                grad.addColorStop(0.55, '#1e293b');
+                grad.addColorStop(1.0, '#0f172a');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            if (mode === 'night') {
+                // Vẽ ngàn sao lấp lánh trên bầu trời đêm
+                for (let i = 0; i < 220; i++) {
+                    const sx = (i * 131) % w;
+                    const sy = (i * 47) % Math.floor(h * 0.52);
+                    const r = (i % 3 === 0) ? 1.4 : 0.8;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + (i % 5) * 0.11})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                // Vẽ các dải mây tự nhiên bồng bềnh
+                const cloudColor = mode === 'day' ? 'rgba(255, 255, 255, 0.34)' : 'rgba(254, 215, 170, 0.28)';
+                ctx.fillStyle = cloudColor;
+                for (let i = 0; i < 18; i++) {
+                    const cx = (i * 89 + 20) % w;
+                    const cy = 48 + (i % 5) * 16;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 34 + (i % 3) * 14, 7 + (i % 2) * 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            this.cache[key] = tex;
+            return tex;
+        }
+    }
+
+    const textures = new RealisticTextures();
+
+    // ============================================================================
     // 2. DỮ LIỆU 18 LOÀI CÁ NƯỚC NGỌT MIỀN TÂY & TRÌNH TẠO MÔ HÌNH 3D CHI TIẾT
     // ============================================================================
     const FISH_SPECIES = [
@@ -904,39 +1251,25 @@
     function createFishMesh(species, weightRatio = 0.5) {
         const group = new THREE.Group();
 
-        const bodyMat = new THREE.MeshStandardMaterial({
-            color: species.bodyColor,
-            roughness: 0.35,
-            metalness: species.id === 'ca_ho' || species.id === 'ca_linh' ? 0.45 : 0.15
-        });
-        const bellyMat = new THREE.MeshStandardMaterial({
-            color: species.bellyColor,
-            roughness: 0.45,
-            metalness: 0.1
-        });
-        const finMat = new THREE.MeshStandardMaterial({
-            color: species.finColor,
-            roughness: 0.4,
-            side: THREE.DoubleSide
-        });
+        const { bodyMat, bellyMat, finMat } = textures.getFishMaterials(species);
 
         let bodyLength = 1.0;
 
         if (species.shape === 'pangasius') {
             // Cá Tra Sông Hậu, Cá Bông Lau, Cá Tra Dầu: Thân ngư lôi, đầu dẹt rộng, lưng xám xanh, bụng bạc
             bodyLength = 1.38;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 20, 16);
+            const bodyGeo = new THREE.SphereGeometry(0.42, 28, 22);
             bodyGeo.scale(1.68, 0.58, 0.54);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.41, 18, 14);
+            const bellyGeo = new THREE.SphereGeometry(0.41, 24, 18);
             bellyGeo.scale(1.58, 0.44, 0.52);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0.02, -0.09, 0);
             group.add(belly);
 
-            const headGeo = new THREE.SphereGeometry(0.32, 16, 12);
+            const headGeo = new THREE.SphereGeometry(0.32, 22, 16);
             headGeo.scale(1.18, 0.48, species.id === 'ca_tra_dau' ? 0.86 : 0.72);
             const head = new THREE.Mesh(headGeo, bodyMat);
             head.position.set(0.48, -0.02, 0);
@@ -948,7 +1281,7 @@
             dorsal.rotation.z = -0.35;
             group.add(dorsal);
 
-            const analGeo = new THREE.BoxGeometry(0.48, 0.11, 0.03);
+            const analGeo = new THREE.BoxGeometry(0.48, 0.11, 0.02);
             const analFin = new THREE.Mesh(analGeo, finMat);
             analFin.position.set(-0.24, -0.22, 0);
             analFin.rotation.z = 0.25;
@@ -957,12 +1290,12 @@
         } else if (species.shape === 'knifefish') {
             // Cá Thát Lát: Thân dẹt mỏng như lưỡi dao, vây hậu môn dài chạy dọc bụng
             bodyLength = 1.25;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
             bodyGeo.scale(1.55, 0.62, 0.24);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyFinGeo = new THREE.BoxGeometry(0.85, 0.15, 0.02);
+            const bellyFinGeo = new THREE.BoxGeometry(0.85, 0.15, 0.015);
             const bellyFin = new THREE.Mesh(bellyFinGeo, finMat);
             bellyFin.position.set(-0.15, -0.24, 0);
             bellyFin.rotation.z = 0.16;
@@ -977,21 +1310,12 @@
         } else if (species.shape === 'gourami') {
             // Cá Sặc Rằn: Thân bầu dục dẹt + sọc rằn ngang đặc trưng
             bodyLength = 0.96;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
             bodyGeo.scale(1.22, 0.72, 0.32);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            // Các sọc rằn dọc thân
-            const stripeGeo = new THREE.BoxGeometry(0.055, 0.42, 0.29);
-            [-0.22, -0.06, 0.10, 0.24].forEach(sx => {
-                const stripe = new THREE.Mesh(stripeGeo, finMat);
-                stripe.position.set(sx, 0, 0);
-                stripe.rotation.z = -0.18;
-                group.add(stripe);
-            });
-
-            const dorsalGeo = new THREE.BoxGeometry(0.45, 0.14, 0.025);
+            const dorsalGeo = new THREE.BoxGeometry(0.45, 0.14, 0.02);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(-0.06, 0.30, 0);
             group.add(dorsal);
@@ -999,7 +1323,7 @@
         } else if (species.shape === 'diamond') {
             // Cá Mè Vinh: Thân hình thoi cao ánh bạc, vây đuôi hồng
             bodyLength = 1.04;
-            const bodyGeo = new THREE.SphereGeometry(0.44, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.44, 26, 20);
             bodyGeo.scale(1.24, 0.80, 0.38);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
@@ -1013,18 +1337,18 @@
         } else if (species.shape === 'goby') {
             // Cá Bống Tượng: Thân trụ tròn chắc nịch, đầu to
             bodyLength = 1.15;
-            const bodyGeo = new THREE.SphereGeometry(0.40, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.40, 26, 20);
             bodyGeo.scale(1.45, 0.56, 0.54);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.38, 14, 12);
+            const bellyGeo = new THREE.SphereGeometry(0.38, 20, 16);
             bellyGeo.scale(1.36, 0.38, 0.50);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0, -0.09, 0);
             group.add(belly);
 
-            const dorsalGeo = new THREE.BoxGeometry(0.55, 0.15, 0.03);
+            const dorsalGeo = new THREE.BoxGeometry(0.55, 0.15, 0.02);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(-0.08, 0.24, 0);
             group.add(dorsal);
@@ -1032,21 +1356,12 @@
         } else if (species.shape === 'eel') {
             // Cá Chạch Lấu: Thân dài thuôn như lươn điểm đốm vàng
             bodyLength = 1.55;
-            const bodyGeo = new THREE.SphereGeometry(0.34, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.34, 26, 20);
             bodyGeo.scale(2.15, 0.42, 0.38);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const spotGeo = new THREE.SphereGeometry(0.045, 8, 8);
-            [-0.42, -0.18, 0.06, 0.28].forEach((sx, idx) => {
-                [-1, 1].forEach(side => {
-                    const spot = new THREE.Mesh(spotGeo, bellyMat);
-                    spot.position.set(sx, (idx % 2 === 0 ? 0.03 : -0.03), side * 0.12);
-                    group.add(spot);
-                });
-            });
-
-            const dorsalGeo = new THREE.BoxGeometry(0.95, 0.11, 0.025);
+            const dorsalGeo = new THREE.BoxGeometry(0.95, 0.11, 0.02);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(-0.14, 0.16, 0);
             group.add(dorsal);
@@ -1054,18 +1369,18 @@
         } else if (species.shape === 'long' || species.shape === 'catfish') {
             // Cá Lóc Đồng, Cá Lóc Bông, Cá Trê Vàng, Cá Lăng Nha: Thân dài thuôn trụ
             bodyLength = 1.25;
-            const bodyGeo = new THREE.SphereGeometry(0.4, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.4, 26, 20);
             bodyGeo.scale(1.6, 0.5, 0.48);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.38, 16, 12);
+            const bellyGeo = new THREE.SphereGeometry(0.38, 22, 16);
             bellyGeo.scale(1.48, 0.35, 0.45);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0, -0.08, 0);
             group.add(belly);
 
-            const dorsalGeo = new THREE.BoxGeometry(0.65, 0.14, 0.03);
+            const dorsalGeo = new THREE.BoxGeometry(0.65, 0.14, 0.02);
             const dorsal = new THREE.Mesh(dorsalGeo, finMat);
             dorsal.position.set(-0.08, 0.22, 0);
             group.add(dorsal);
@@ -1073,7 +1388,7 @@
         } else if (species.shape === 'disc') {
             // Cá Tai Tượng Khổng Lồ: Thân dẹt cao
             bodyLength = 1.05;
-            const bodyGeo = new THREE.SphereGeometry(0.48, 18, 16);
+            const bodyGeo = new THREE.SphereGeometry(0.48, 26, 20);
             bodyGeo.scale(1.15, 0.92, 0.34);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
@@ -1085,20 +1400,20 @@
             group.add(dorsal);
 
         } else if (species.shape === 'giant_carp') {
-            // Cá Hô Khổng Lồ: Thân vạm vỡ, đầu lớn, vảy ánh đồng vàng + hào quang huyền thoại
+            // Cá Hô Khổng Lồ: Thân vạm vỡ, đầu lớn, vảy ánh đồng vàng
             bodyLength = 1.32;
-            const bodyGeo = new THREE.SphereGeometry(0.46, 20, 16);
+            const bodyGeo = new THREE.SphereGeometry(0.46, 28, 22);
             bodyGeo.scale(1.48, 0.72, 0.56);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.44, 16, 12);
+            const bellyGeo = new THREE.SphereGeometry(0.44, 22, 16);
             bellyGeo.scale(1.38, 0.46, 0.52);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0, -0.10, 0);
             group.add(belly);
 
-            const headGeo = new THREE.SphereGeometry(0.35, 16, 12);
+            const headGeo = new THREE.SphereGeometry(0.35, 22, 16);
             headGeo.scale(1.05, 0.68, 0.72);
             const head = new THREE.Mesh(headGeo, bodyMat);
             head.position.set(0.42, -0.02, 0);
@@ -1110,21 +1425,10 @@
             dorsal.rotation.z = -0.3;
             group.add(dorsal);
 
-            const auraGeo = new THREE.RingGeometry(0.58, 0.66, 24);
-            const auraMat = new THREE.MeshBasicMaterial({
-                color: 0xfbbf24,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.45
-            });
-            const aura = new THREE.Mesh(auraGeo, auraMat);
-            aura.rotation.y = Math.PI / 2;
-            group.add(aura);
-
         } else if (species.shape === 'tiny_silver') {
             // Cá Linh Mùa Nước Nổi: Thân mảnh mai ánh bạc
             bodyLength = 0.92;
-            const bodyGeo = new THREE.SphereGeometry(0.36, 14, 12);
+            const bodyGeo = new THREE.SphereGeometry(0.36, 20, 16);
             bodyGeo.scale(1.42, 0.54, 0.34);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
@@ -1138,12 +1442,12 @@
         } else {
             // Cá Rô Đồng, Diêu Hồng, Chép Vàng: Dáng cá chuẩn cân đối
             bodyLength = 1.0;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 18, 14);
+            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
             bodyGeo.scale(1.28, 0.64, 0.46);
             const body = new THREE.Mesh(bodyGeo, bodyMat);
             group.add(body);
 
-            const bellyGeo = new THREE.SphereGeometry(0.40, 16, 12);
+            const bellyGeo = new THREE.SphereGeometry(0.40, 22, 16);
             bellyGeo.scale(1.20, 0.45, 0.43);
             const belly = new THREE.Mesh(bellyGeo, bellyMat);
             belly.position.set(0, -0.07, 0);
@@ -1161,26 +1465,25 @@
         tailPivot.position.set(-bodyLength * 0.48, 0, 0);
 
         if (species.shape === 'pangasius' || species.shape === 'diamond') {
-            // Đuôi chẻ chữ V sắc nét
             const upperLobeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
             const upperLobe = new THREE.Mesh(upperLobeGeo, finMat);
             upperLobe.position.set(-0.18, 0.13, 0);
             upperLobe.rotation.z = Math.PI * 0.68;
-            upperLobe.scale.set(1, 1, 0.18);
+            upperLobe.scale.set(1, 1, 0.16);
             tailPivot.add(upperLobe);
 
             const lowerLobeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
             const lowerLobe = new THREE.Mesh(lowerLobeGeo, finMat);
             lowerLobe.position.set(-0.18, -0.13, 0);
             lowerLobe.rotation.z = Math.PI * 0.32;
-            lowerLobe.scale.set(1, 1, 0.18);
+            lowerLobe.scale.set(1, 1, 0.16);
             tailPivot.add(lowerLobe);
         } else {
             const tailGeo = new THREE.ConeGeometry(0.26, 0.42, 4);
             const tailMesh = new THREE.Mesh(tailGeo, finMat);
             tailMesh.position.set(-0.18, 0, 0);
             tailMesh.rotation.z = Math.PI / 2;
-            tailMesh.scale.set(1, 1, 0.22);
+            tailMesh.scale.set(1, 1, 0.2);
             tailPivot.add(tailMesh);
         }
 
@@ -1195,13 +1498,13 @@
             fin.position.set(bodyLength * 0.14, -0.10, side * 0.21);
             fin.rotation.z = 0.55;
             fin.rotation.x = side * 0.75;
-            fin.scale.set(1, 1, 0.2);
+            fin.scale.set(1, 1, 0.18);
             group.add(fin);
             pecFins.push(fin);
         });
         group.userData.pectoralFins = pecFins;
 
-        // Tính kích thước thực tế để gắn mắt và râu chính xác cho mọi loài cá
+        // Tính kích thước thực tế để gắn nắp mang, mắt và râu chính xác cho mọi loài cá
         const refBodyBox = new THREE.Box3().setFromObject(group.children[0] || group);
         const refBodySize = new THREE.Vector3();
         refBodyBox.getSize(refBodySize);
@@ -1209,17 +1512,35 @@
         const heightScale = refBodySize.y > 0.01 ? refBodySize.y : 0.45;
         const widthScale = refBodySize.z > 0.01 ? refBodySize.z : 0.35;
 
-        // Đôi mắt to rõ
-        const eyeWhiteGeo = new THREE.SphereGeometry(0.072, 10, 10);
-        const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const pupilGeo = new THREE.SphereGeometry(0.04, 8, 8);
-        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
+        // Đường nắp mang cá (Operculum) tạo chiều sâu giải phẫu chân thực
+        const gillGeo = new THREE.TorusGeometry(heightScale * 0.28, 0.011, 6, 14, Math.PI * 0.85);
+        [-1, 1].forEach(side => {
+            const gill = new THREE.Mesh(gillGeo, finMat);
+            gill.position.set(lenScale * 0.21, 0, side * widthScale * 0.44);
+            gill.rotation.y = side * 0.28;
+            gill.rotation.z = -Math.PI * 0.45;
+            group.add(gill);
+        });
+
+        // Đôi mắt thật có mống mắt ánh kim & thủy tinh thể bóng bẩy
+        const irisGeo = new THREE.SphereGeometry(0.072, 14, 14);
+        const irisMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            roughness: 0.15,
+            metalness: 0.4
+        });
+        const pupilGeo = new THREE.SphereGeometry(0.044, 12, 12);
+        const pupilMat = new THREE.MeshPhysicalMaterial({
+            color: 0x050811,
+            roughness: 0.05,
+            clearcoat: 1.0
+        });
 
         [-1, 1].forEach(side => {
-            const eye = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+            const eye = new THREE.Mesh(irisGeo, irisMat);
             eye.position.set(lenScale * 0.34, heightScale * 0.14, side * widthScale * 0.36);
             const pupil = new THREE.Mesh(pupilGeo, pupilMat);
-            pupil.position.set(0.038, 0, side * 0.038);
+            pupil.position.set(0.036, 0, side * 0.036);
             eye.add(pupil);
             group.add(eye);
         });
@@ -1419,13 +1740,15 @@
             this.scene = new THREE.Scene();
 
             this.camera = new THREE.PerspectiveCamera(
-                52,
+                50,
                 window.innerWidth / window.innerHeight,
                 0.1,
-                160
+                220
             );
-            this.camera.position.set(0, 4.4, 9.8);
-            this.camera.lookAt(0, 0.4, -7.5);
+            this.baseCamPos = new THREE.Vector3(0, 4.15, 9.6);
+            this.baseLookAt = new THREE.Vector3(0, 0.35, -7.8);
+            this.camera.position.copy(this.baseCamPos);
+            this.camera.lookAt(this.baseLookAt);
 
             this.renderer = new THREE.WebGLRenderer({
                 canvas: this.canvas,
@@ -1436,14 +1759,26 @@
             this.renderer.setSize(window.innerWidth, window.innerHeight);
             this.renderer.shadowMap.enabled = true;
             this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            this.renderer.toneMappingExposure = 1.12;
+            this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+            // Hiệu ứng góc nhìn tự nhiên khi di chuyển chuột
+            this.mouseNormX = 0;
+            this.mouseNormY = 0;
 
             // Các thành phần động trong cảnh
+            this.skyDome = null;
+            this.celestialDisc = null;
             this.waterGeo = null;
             this.waterBaseY = [];
             this.reeds = [];
+            this.palmCrowns = [];
+            this.hyacinths = [];
             this.ambientFishes = [];
             this.ripples = [];
             this.splashes = [];
+            this.hookedFishMesh = null;
 
             // Cần câu, dây cước và phao
             this.rodPivot = new THREE.Group();
@@ -1465,20 +1800,24 @@
             this.applyTimeOfDay('day');
 
             window.addEventListener('resize', () => this.onResize());
+            window.addEventListener('mousemove', (e) => {
+                this.mouseNormX = (e.clientX / window.innerWidth) * 2 - 1;
+                this.mouseNormY = (e.clientY / window.innerHeight) * 2 - 1;
+            });
         }
 
         setupLights() {
-            this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e3a2f, 0.85);
+            this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x2d4c2b, 0.85);
             this.scene.add(this.hemiLight);
 
-            this.sunLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
-            this.sunLight.position.set(14, 22, 10);
+            this.sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+            this.sunLight.position.set(16, 26, -18);
             this.sunLight.castShadow = true;
-            this.sunLight.shadow.mapSize.width = 1024;
-            this.sunLight.shadow.mapSize.height = 1024;
+            this.sunLight.shadow.mapSize.width = 2048;
+            this.sunLight.shadow.mapSize.height = 2048;
             this.sunLight.shadow.camera.near = 2;
-            this.sunLight.shadow.camera.far = 65;
-            const d = 22;
+            this.sunLight.shadow.camera.far = 85;
+            const d = 26;
             this.sunLight.shadow.camera.left = -d;
             this.sunLight.shadow.camera.right = d;
             this.sunLight.shadow.camera.top = d;
@@ -1488,67 +1827,109 @@
 
         applyTimeOfDay(mode) {
             this.timeMode = mode;
+            if (this.skyDome) {
+                this.skyDome.material.map = textures.getSkyTexture(mode);
+                this.skyDome.material.needsUpdate = true;
+            }
+
             if (mode === 'day') {
-                this.scene.background = new THREE.Color(0x7dd3fc);
-                this.scene.fog = new THREE.FogExp2(0x93c5fd, 0.016);
+                this.scene.fog = new THREE.FogExp2(0xbae6fd, 0.011);
                 this.hemiLight.color.setHex(0xe0f2fe);
-                this.hemiLight.groundColor.setHex(0x166534);
-                this.hemiLight.intensity = 0.9;
+                this.hemiLight.groundColor.setHex(0x2d4c2b);
+                this.hemiLight.intensity = 0.88;
                 this.sunLight.color.setHex(0xfffbeb);
-                this.sunLight.intensity = 1.25;
-                if (this.waterMat) this.waterMat.color.setHex(0x0284c7);
+                this.sunLight.intensity = 1.45;
+                this.sunLight.position.set(18, 28, -24);
+                if (this.celestialDisc) {
+                    this.celestialDisc.position.set(28, 38, -68);
+                    this.celestialDisc.material.color.setHex(0xfef9c3);
+                }
+                if (this.waterMat) {
+                    // Màu nước sông Cửu Long xanh ngọc pha phù sa tự nhiên
+                    this.waterMat.color.setHex(0x1e6068);
+                    this.waterMat.attenuationColor?.setHex(0x134e4a);
+                }
                 if (this.bobberLight) this.bobberLight.intensity = 0;
             } else if (mode === 'sunset') {
-                this.scene.background = new THREE.Color(0xf97316);
-                this.scene.fog = new THREE.FogExp2(0xfb923c, 0.018);
+                this.scene.fog = new THREE.FogExp2(0xfdba74, 0.014);
                 this.hemiLight.color.setHex(0xfed7aa);
                 this.hemiLight.groundColor.setHex(0x431407);
-                this.hemiLight.intensity = 0.8;
-                this.sunLight.color.setHex(0xfdba74);
-                this.sunLight.intensity = 1.15;
-                if (this.waterMat) this.waterMat.color.setHex(0x0369a1);
-                if (this.bobberLight) this.bobberLight.intensity = 0.6;
+                this.hemiLight.intensity = 0.78;
+                this.sunLight.color.setHex(0xfb923c);
+                this.sunLight.intensity = 1.35;
+                this.sunLight.position.set(-14, 11, -38);
+                if (this.celestialDisc) {
+                    this.celestialDisc.position.set(-22, 14, -72);
+                    this.celestialDisc.material.color.setHex(0xfb923c);
+                }
+                if (this.waterMat) {
+                    this.waterMat.color.setHex(0x294b57);
+                }
+                if (this.bobberLight) this.bobberLight.intensity = 0.65;
             } else {
-                // Đêm trăng huyền ảo
-                this.scene.background = new THREE.Color(0x090d16);
-                this.scene.fog = new THREE.FogExp2(0x0f172a, 0.022);
+                this.scene.fog = new THREE.FogExp2(0x090d16, 0.017);
                 this.hemiLight.color.setHex(0x38bdf8);
                 this.hemiLight.groundColor.setHex(0x020617);
                 this.hemiLight.intensity = 0.52;
                 this.sunLight.color.setHex(0xbae6fd);
-                this.sunLight.intensity = 0.65;
-                if (this.waterMat) this.waterMat.color.setHex(0x0c4a6e);
-                if (this.bobberLight) this.bobberLight.intensity = 2.4;
+                this.sunLight.intensity = 0.78;
+                this.sunLight.position.set(16, 22, -32);
+                if (this.celestialDisc) {
+                    this.celestialDisc.position.set(24, 30, -70);
+                    this.celestialDisc.material.color.setHex(0xf8fafc);
+                }
+                if (this.waterMat) {
+                    this.waterMat.color.setHex(0x0b2533);
+                }
+                if (this.bobberLight) this.bobberLight.intensity = 2.6;
             }
         }
 
         buildEnvironment() {
-            // 1. Đáy sông sỏi cát
-            const bedGeo = new THREE.PlaneGeometry(54, 72);
+            // 0. Vòm bầu trời quang học + Mặt trời / Mặt trăng
+            const skyGeo = new THREE.SphereGeometry(110, 32, 20);
+            const skyMat = new THREE.MeshBasicMaterial({
+                map: textures.getSkyTexture('day'),
+                side: THREE.BackSide,
+                fog: false
+            });
+            this.skyDome = new THREE.Mesh(skyGeo, skyMat);
+            this.scene.add(this.skyDome);
+
+            const discGeo = new THREE.CircleGeometry(4.2, 24);
+            const discMat = new THREE.MeshBasicMaterial({
+                color: 0xfef9c3,
+                fog: false
+            });
+            this.celestialDisc = new THREE.Mesh(discGeo, discMat);
+            this.celestialDisc.position.set(28, 38, -68);
+            this.scene.add(this.celestialDisc);
+
+            // 1. Đáy sông phù sa & sỏi đá
+            const bedGeo = new THREE.PlaneGeometry(58, 76);
             const bedMat = new THREE.MeshStandardMaterial({
-                color: 0x3f3728,
-                roughness: 0.95
+                color: 0x3b3222,
+                roughness: 0.96
             });
             const riverBed = new THREE.Mesh(bedGeo, bedMat);
             riverBed.rotation.x = -Math.PI / 2;
-            riverBed.position.set(0, -1.85, -14);
+            riverBed.position.set(0, -1.9, -14);
             riverBed.receiveShadow = true;
             this.scene.add(riverBed);
 
-            // Sỏi đá & bụi rong rêu dưới đáy sông
-            const stoneGeo = new THREE.DodecahedronGeometry(0.45, 0);
-            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 });
-            const weedGeo = new THREE.ConeGeometry(0.16, 1.1, 5);
-            const weedMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 });
+            const stoneGeo = new THREE.DodecahedronGeometry(0.45, 1);
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.92 });
+            const weedGeo = new THREE.ConeGeometry(0.16, 1.15, 5);
+            const weedMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.78 });
 
-            for (let i = 0; i < 42; i++) {
+            for (let i = 0; i < 45; i++) {
                 const stone = new THREE.Mesh(stoneGeo, stoneMat);
                 stone.position.set(
                     (Math.random() - 0.5) * 34,
-                    -1.72,
+                    -1.76,
                     -2 - Math.random() * 34
                 );
-                stone.scale.set(0.7 + Math.random() * 1.4, 0.4 + Math.random() * 0.5, 0.7 + Math.random() * 1.4);
+                stone.scale.set(0.7 + Math.random() * 1.4, 0.38 + Math.random() * 0.45, 0.7 + Math.random() * 1.4);
                 stone.rotation.y = Math.random() * Math.PI;
                 this.scene.add(stone);
 
@@ -1563,93 +1944,138 @@
                 }
             }
 
-            // 2. Mặt nước dòng sông bán trong suốt có gợn sóng động
-            this.waterGeo = new THREE.PlaneGeometry(46, 68, 44, 56);
+            // 2. Mặt nước dòng sông phản chiếu ánh sáng chân thực (MeshPhysicalMaterial + Bump gợn sóng)
+            this.waterGeo = new THREE.PlaneGeometry(48, 72, 56, 72);
             this.waterGeo.rotateX(-Math.PI / 2);
             const posAttr = this.waterGeo.attributes.position;
             for (let i = 0; i < posAttr.count; i++) {
                 this.waterBaseY.push(posAttr.getY(i));
             }
 
-            this.waterMat = new THREE.MeshStandardMaterial({
-                color: 0x0284c7,
+            const waterBump = textures.getWaterBumpTexture();
+            this.waterMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1e6068,
+                bumpMap: waterBump,
+                bumpScale: 0.045,
                 transparent: true,
-                opacity: 0.74,
-                roughness: 0.16,
-                metalness: 0.25
+                opacity: 0.80,
+                roughness: 0.09,
+                metalness: 0.14,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.07,
+                reflectivity: 0.95
             });
             const waterMesh = new THREE.Mesh(this.waterGeo, this.waterMat);
             waterMesh.position.set(0, 0, -14);
             waterMesh.receiveShadow = true;
             this.scene.add(waterMesh);
 
-            // 3. Bờ sông phía gần (Bến câu) & Bờ đối diện xanh mát
-            const grassMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
-            const darkGrassMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.9 });
+            // 3. Bờ sông đất phù sa & cỏ xanh tự nhiên
+            const grassMat = textures.getGrassMaterial(false);
+            const darkGrassMat = textures.getGrassMaterial(true);
 
-            // Bờ gần
-            const nearBank = new THREE.Mesh(new THREE.BoxGeometry(56, 2.4, 10), grassMat);
+            const nearBank = new THREE.Mesh(new THREE.BoxGeometry(58, 2.4, 10), grassMat);
             nearBank.position.set(0, -0.7, 9.5);
             nearBank.receiveShadow = true;
             this.scene.add(nearBank);
 
-            // Bờ bên kia sông
-            const farBank = new THREE.Mesh(new THREE.BoxGeometry(70, 3.2, 18), darkGrassMat);
-            farBank.position.set(0, -0.3, -36);
+            const farBank = new THREE.Mesh(new THREE.BoxGeometry(76, 3.4, 20), darkGrassMat);
+            farBank.position.set(0, -0.25, -36);
             farBank.receiveShadow = true;
             this.scene.add(farBank);
 
-            // Hai bên bờ trái/phải
-            [-23, 23].forEach(sideX => {
-                const sideBank = new THREE.Mesh(new THREE.BoxGeometry(12, 2.8, 68), darkGrassMat);
+            [-24, 24].forEach(sideX => {
+                const sideBank = new THREE.Mesh(new THREE.BoxGeometry(12, 2.8, 72), darkGrassMat);
                 sideBank.position.set(sideX, -0.5, -14);
                 sideBank.receiveShadow = true;
                 this.scene.add(sideBank);
             });
 
-            // 4. Cầu gỗ bến câu nhô ra mặt sông
-            const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-            const plankGeo = new THREE.BoxGeometry(2.6, 0.14, 0.55);
-            for (let i = 0; i < 7; i++) {
+            // 4. Cầu gỗ bến câu kết cấu vân gỗ tự nhiên
+            const woodMat = textures.getWoodMaterial();
+            const plankGeo = new THREE.BoxGeometry(2.7, 0.13, 0.52);
+            for (let i = 0; i < 8; i++) {
                 const plank = new THREE.Mesh(plankGeo, woodMat);
-                plank.position.set(0, 0.58, 5.4 - i * 0.62);
+                plank.position.set((Math.random() - 0.5) * 0.05, 0.58, 5.5 - i * 0.58);
+                plank.rotation.y = (Math.random() - 0.5) * 0.025;
                 plank.castShadow = true;
                 plank.receiveShadow = true;
                 this.scene.add(plank);
             }
-            // Cọc gỗ đỡ cầu
-            const postGeo = new THREE.CylinderGeometry(0.11, 0.12, 2.4, 8);
+            const postGeo = new THREE.CylinderGeometry(0.11, 0.13, 2.6, 10);
             [
-                [-1.1, 4.9], [1.1, 4.9],
-                [-1.1, 2.2], [1.1, 2.2]
+                [-1.15, 5.0], [1.15, 5.0],
+                [-1.15, 1.8], [1.15, 1.8]
             ].forEach(([px, pz]) => {
                 const post = new THREE.Mesh(postGeo, woodMat);
-                post.position.set(px, -0.35, pz);
+                post.position.set(px, -0.22, pz);
                 post.castShadow = true;
                 this.scene.add(post);
             });
 
-            // 5. Cây xanh & Bụi lau sậy ven sông
+            // 5. Rặng Dừa Miền Tây & Cây Bần ven sông
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
-            const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 });
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.76 });
+            const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x3f7a2c, roughness: 0.65, side: THREE.DoubleSide });
+
+            // Rặng dừa nghiêng soi bóng xuống sông
+            const palmPositions = [
+                [-16, 0.8, -28, 0.18], [-9, 0.9, -31, -0.14], [11, 0.9, -30, -0.2],
+                [17, 0.7, -22, -0.24], [-17.5, 0.6, -10, 0.22], [17.5, 0.6, -6, -0.22]
+            ];
+            palmPositions.forEach(([px, py, pz, lean]) => {
+                const palm = new THREE.Group();
+                for (let s = 0; s < 6; s++) {
+                    const seg = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.16 - s * 0.012, 0.21 - s * 0.012, 0.95, 8),
+                        trunkMat
+                    );
+                    seg.position.set(Math.sin(s * 0.15) * lean * 2.2, s * 0.88 + 0.45, 0);
+                    seg.rotation.z = -lean * (1 + s * 0.15);
+                    seg.castShadow = true;
+                    palm.add(seg);
+                }
+
+                const crownGroup = new THREE.Group();
+                crownGroup.position.set(Math.sin(0.9) * lean * 2.2, 5.4, 0);
+                for (let f = 0; f < 9; f++) {
+                    const frond = new THREE.Mesh(
+                        new THREE.ConeGeometry(0.32, 2.5, 4),
+                        palmLeafMat
+                    );
+                    frond.scale.set(1, 1, 0.14);
+                    frond.position.y = 0.2;
+                    frond.rotation.y = (f / 9) * Math.PI * 2;
+                    frond.rotation.z = 1.05 + (f % 2) * 0.18;
+                    frond.castShadow = true;
+                    crownGroup.add(frond);
+                }
+                palm.add(crownGroup);
+                this.palmCrowns.push({ group: crownGroup, phase: Math.random() * Math.PI * 2 });
+
+                palm.position.set(px, py, pz);
+                this.scene.add(palm);
+            });
+
+            // Cây bần & lùm cây rậm rạp bờ đối diện
             const treePositions = [
-                [-14, 0.8, -32], [-6, 1.0, -34], [5, 0.9, -33], [15, 1.1, -31],
-                [-18, 0.6, -15], [18, 0.6, -18], [-17, 0.5, 2], [17, 0.5, 1]
+                [-13, 0.8, -32], [-3, 1.0, -33], [5, 0.9, -32], [14, 1.1, -31],
+                [-18, 0.6, -18], [18, 0.6, -15], [-17, 0.5, 2], [17, 0.5, 1]
             ];
             treePositions.forEach(([tx, ty, tz]) => {
                 const tree = new THREE.Group();
-                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 3.2, 8), trunkMat);
-                trunk.position.y = 1.6;
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.42, 3.0, 8), trunkMat);
+                trunk.position.y = 1.5;
                 trunk.castShadow = true;
                 tree.add(trunk);
 
-                const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 1), leafMat);
-                crown1.position.y = 3.6;
+                const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.85, 1), leafMat);
+                crown1.position.y = 3.5;
                 crown1.castShadow = true;
                 tree.add(crown1);
 
-                const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 1), leafMat);
-                crown2.position.set(0.8, 4.4, 0.4);
+                const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 1), leafMat);
+                crown2.position.set(0.85, 4.3, 0.4);
                 crown2.castShadow = true;
                 tree.add(crown2);
 
@@ -1657,15 +2083,47 @@
                 this.scene.add(tree);
             });
 
-            // Bụi lau sậy đung đưa theo gió
-            const reedGeo = new THREE.ConeGeometry(0.05, 1.45, 5);
-            const reedMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.7 });
-            for (let i = 0; i < 45; i++) {
+            // 6. Bè Lục Bình trôi lững lờ trên sông (Đặc trưng sông nước Miền Tây)
+            const hyacinthLeafMat = new THREE.MeshStandardMaterial({ color: 0x367c2b, roughness: 0.42 });
+            const hyacinthFlowerMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, roughness: 0.5 });
+            for (let b = 0; b < 9; b++) {
+                const cluster = new THREE.Group();
+                const leafCount = 6 + (b % 5);
+                for (let l = 0; l < leafCount; l++) {
+                    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), hyacinthLeafMat);
+                    leaf.scale.set(1.15, 0.32, 1.05);
+                    const ang = (l / leafCount) * Math.PI * 2;
+                    const rad = 0.15 + Math.random() * 0.35;
+                    leaf.position.set(Math.cos(ang) * rad, 0.03, Math.sin(ang) * rad);
+                    cluster.add(leaf);
+                }
+                if (b % 2 === 0) {
+                    const flower = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 6), hyacinthFlowerMat);
+                    flower.position.set(0, 0.16, 0);
+                    cluster.add(flower);
+                }
+                cluster.position.set(
+                    (Math.random() - 0.5) * 28,
+                    0.02,
+                    -4 - Math.random() * 20
+                );
+                this.scene.add(cluster);
+                this.hyacinths.push({
+                    mesh: cluster,
+                    speed: 0.32 + Math.random() * 0.25,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // 7. Bụi lau sậy đung đưa theo gió
+            const reedGeo = new THREE.ConeGeometry(0.045, 1.5, 5);
+            const reedMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.72 });
+            for (let i = 0; i < 52; i++) {
                 const reed = new THREE.Mesh(reedGeo, reedMat);
                 const isFar = i % 2 === 0;
-                const rx = (Math.random() - 0.5) * 34;
-                const rz = isFar ? (-26.5 - Math.random() * 2) : (4.3 + Math.random() * 1.2);
-                if (!isFar && Math.abs(rx) < 2.2) continue; // Tránh chắn ngay trước bến câu
+                const rx = (Math.random() - 0.5) * 35;
+                const rz = isFar ? (-26.2 - Math.random() * 2) : (4.3 + Math.random() * 1.2);
+                if (!isFar && Math.abs(rx) < 2.2) continue;
                 reed.position.set(rx, 0.55, rz);
                 reed.userData.phase = Math.random() * Math.PI * 2;
                 this.scene.add(reed);
@@ -1678,18 +2136,34 @@
             this.rodPivot.position.set(1.25, 1.35, 6.2);
             this.scene.add(this.rodPivot);
 
-            // Tay cầm cần
-            const handleGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.9, 10);
-            const handleMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.6 });
+            // Tay cầm bần (Cork handle) & Máy câu kim loại (Spinning Reel)
+            const handleGeo = new THREE.CylinderGeometry(0.044, 0.052, 0.92, 12);
+            const handleMat = new THREE.MeshStandardMaterial({ color: 0x926239, roughness: 0.75 });
             const handle = new THREE.Mesh(handleGeo, handleMat);
             handle.position.set(0, 0.35, -0.3);
             handle.rotation.x = -0.68;
             this.rodPivot.add(handle);
 
-            // Thân cần câu uốn cong động (4 đốt)
+            const reelMetalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+            const reelBody = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.14), reelMetalMat);
+            reelBody.position.set(0, 0.42, -0.45);
+            this.rodPivot.add(reelBody);
+
+            const reelSpool = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.11, 12), reelMetalMat);
+            reelSpool.position.set(0, 0.38, -0.52);
+            reelSpool.rotation.x = Math.PI / 3;
+            this.rodPivot.add(reelSpool);
+
+            // Thân cần câu sợi carbon uốn cong động (4 đốt) + Khoen dẫn cước
             this.rodSegments = [];
             const segLengths = [1.0, 0.95, 0.85, 0.75];
-            const rodMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.3 });
+            const rodMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1e293b,
+                roughness: 0.25,
+                metalness: 0.4,
+                clearcoat: 0.8
+            });
+            const guideMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 });
 
             let parentObj = this.rodPivot;
             segLengths.forEach((len, idx) => {
@@ -1701,15 +2175,20 @@
                     joint.position.set(0, segLengths[idx - 1], 0);
                 }
 
-                const rBottom = 0.036 - idx * 0.006;
-                const rTop = 0.030 - idx * 0.006;
+                const rBottom = 0.034 - idx * 0.0055;
+                const rTop = 0.028 - idx * 0.0055;
                 const segMesh = new THREE.Mesh(
-                    new THREE.CylinderGeometry(rTop, rBottom, len, 8),
+                    new THREE.CylinderGeometry(rTop, rBottom, len, 10),
                     rodMat
                 );
                 segMesh.position.y = len / 2;
                 segMesh.castShadow = true;
                 joint.add(segMesh);
+
+                // Khoen dẫn cước kim loại
+                const guideRing = new THREE.Mesh(new THREE.TorusGeometry(0.026 - idx * 0.003, 0.004, 6, 12), guideMat);
+                guideRing.position.set(0, len * 0.92, -0.035);
+                joint.add(guideRing);
 
                 parentObj.add(joint);
                 this.rodSegments.push(joint);
@@ -1724,21 +2203,27 @@
             // Phao câu cá (đỏ trắng nổi bật + đèn phát sáng ban đêm)
             this.bobber = new THREE.Group();
             const topBulb = new THREE.Mesh(
-                new THREE.SphereGeometry(0.13, 12, 12),
-                new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4 })
+                new THREE.SphereGeometry(0.125, 14, 14),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0xef4444,
+                    emissive: 0x991b1b,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.15,
+                    clearcoat: 1.0
+                })
             );
             topBulb.position.y = 0.06;
             this.bobber.add(topBulb);
 
             const bottomBulb = new THREE.Mesh(
-                new THREE.SphereGeometry(0.125, 12, 12),
-                new THREE.MeshStandardMaterial({ color: 0xffffff })
+                new THREE.SphereGeometry(0.12, 14, 14),
+                new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, clearcoat: 0.9 })
             );
             bottomBulb.position.y = -0.04;
             this.bobber.add(bottomBulb);
 
             const antenna = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.015, 0.015, 0.28, 6),
+                new THREE.CylinderGeometry(0.014, 0.014, 0.28, 6),
                 new THREE.MeshBasicMaterial({ color: 0xfacc15 })
             );
             antenna.position.y = 0.24;
@@ -1757,13 +2242,35 @@
                 new THREE.Vector3(0, 0, 0)
             ]);
             const lineMat = new THREE.LineBasicMaterial({
-                color: 0xe2e8f0,
+                color: 0xf8fafc,
                 transparent: true,
-                opacity: 0.85
+                opacity: 0.78
             });
             this.fishingLine = new THREE.Line(lineGeo, lineMat);
             this.fishingLine.visible = false;
             this.scene.add(this.fishingLine);
+        }
+
+        /**
+         * Hiển thị bóng cá 3D thật vùng vẫy ngay dưới làn nước khi người chơi đang kéo cá
+         */
+        setHookedFish(catchResult) {
+            this.clearHookedFish();
+            if (!catchResult) return;
+            const { species, weight } = catchResult;
+            const span = Math.max(0.05, species.maxWeight - species.minWeight);
+            const weightRatio = Math.max(0, Math.min(1, (weight - species.minWeight) / span));
+            this.hookedFishMesh = createFishMesh(species, weightRatio);
+            this.hookedFishMesh.scale.multiplyScalar(0.72);
+            this.hookedFishMesh.visible = true;
+            this.scene.add(this.hookedFishMesh);
+        }
+
+        clearHookedFish() {
+            if (this.hookedFishMesh) {
+                this.scene.remove(this.hookedFishMesh);
+                this.hookedFishMesh = null;
+            }
         }
 
         spawnAmbientFishes() {
@@ -1771,12 +2278,11 @@
             for (let i = 0; i < 20; i++) {
                 const sp = FISH_SPECIES[i % FISH_SPECIES.length];
                 const mesh = createFishMesh(sp, (i % 5) / 4);
-                // Giữ tỷ lệ lớn nhỏ rõ rệt giữa cá linh/cá sặc với cá tra/cá hô dưới đáy sông
                 mesh.scale.multiplyScalar(0.58);
                 const dir = i % 2 === 0 ? 1 : -1;
                 const depthY = sp.minWeight >= 4.0
-                    ? (-0.95 - Math.random() * 0.45) // Cá lớn bơi tầng sâu
-                    : (-0.32 - Math.random() * 0.55); // Cá nhỏ và trung bình bơi tầng nông/giữa
+                    ? (-0.92 - Math.random() * 0.42)
+                    : (-0.30 - Math.random() * 0.50);
                 mesh.position.set(
                     (Math.random() - 0.5) * 28,
                     depthY,
@@ -1800,7 +2306,7 @@
             const ringMat = new THREE.MeshBasicMaterial({
                 color: 0xe0f2fe,
                 transparent: true,
-                opacity: 0.85,
+                opacity: 0.82,
                 side: THREE.DoubleSide
             });
             const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -1810,8 +2316,8 @@
         }
 
         spawnSplash(x, z, count = 12) {
-            const dropGeo = new THREE.SphereGeometry(0.06, 6, 6);
-            const dropMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+            const dropGeo = new THREE.SphereGeometry(0.055, 6, 6);
+            const dropMat = new THREE.MeshBasicMaterial({ color: 0xf0f9ff });
             for (let i = 0; i < count; i++) {
                 const drop = new THREE.Mesh(dropGeo, dropMat);
                 drop.position.set(x, 0.1, z);
@@ -1828,24 +2334,47 @@
             }
         }
 
-        update(dt, elapsed) {
-            // 1. Gợn sóng mặt nước
+        update(dt, elapsed, reelState = null) {
+            // 0. Chuyển động góc nhìn tự nhiên mượt mà (Head-sway + Mouse Parallax)
+            const targetCamX = this.baseCamPos.x + this.mouseNormX * 0.65 + Math.sin(elapsed * 0.5) * 0.06;
+            const targetCamY = this.baseCamPos.y - this.mouseNormY * 0.35 + Math.cos(elapsed * 0.7) * 0.04;
+            this.camera.position.x += (targetCamX - this.camera.position.x) * Math.min(1, dt * 4);
+            this.camera.position.y += (targetCamY - this.camera.position.y) * Math.min(1, dt * 4);
+            this.camera.lookAt(this.baseLookAt);
+
+            // 1. Gợn sóng mặt nước + trôi vân sóng bump map
             if (this.waterGeo) {
                 const pos = this.waterGeo.attributes.position;
                 for (let i = 0; i < pos.count; i++) {
                     const x = pos.getX(i);
                     const z = pos.getZ(i);
-                    const wave = Math.sin(x * 0.45 + elapsed * 2.1) * 0.055 +
-                                 Math.cos(z * 0.38 + elapsed * 1.7) * 0.045;
+                    const wave = Math.sin(x * 0.45 + elapsed * 2.0) * 0.05 +
+                                 Math.cos(z * 0.38 + elapsed * 1.65) * 0.04;
                     pos.setY(i, this.waterBaseY[i] + wave);
                 }
                 pos.needsUpdate = true;
             }
+            if (this.waterMat && this.waterMat.bumpMap) {
+                this.waterMat.bumpMap.offset.x += dt * 0.035;
+                this.waterMat.bumpMap.offset.y += dt * 0.022;
+            }
 
-            // 2. Lau sậy đung đưa theo gió
+            // 2. Lau sậy & tàu dừa đung đưa theo gió sông
             for (const reed of this.reeds) {
                 reed.rotation.z = Math.sin(elapsed * 2.0 + reed.userData.phase) * 0.11;
                 reed.rotation.x = Math.cos(elapsed * 1.5 + reed.userData.phase) * 0.06;
+            }
+            for (const palm of this.palmCrowns) {
+                palm.group.rotation.z = Math.sin(elapsed * 1.3 + palm.phase) * 0.055;
+                palm.group.rotation.x = Math.cos(elapsed * 1.1 + palm.phase) * 0.04;
+            }
+
+            // 2.5. Bè lục bình trôi lững lờ theo dòng nước
+            for (const h of this.hyacinths) {
+                h.mesh.position.x += h.speed * dt;
+                if (h.mesh.position.x > 18) h.mesh.position.x = -18;
+                h.mesh.position.y = 0.02 + Math.sin(elapsed * 2.2 + h.phase) * 0.025;
+                h.mesh.rotation.y += dt * 0.08;
             }
 
             // 3. Đàn cá bơi dưới sông & vẫy đuôi
@@ -1860,6 +2389,22 @@
                 }
                 if (item.mesh.userData.tailPivot) {
                     item.mesh.userData.tailPivot.rotation.y = Math.sin(elapsed * 9 + item.phase) * 0.35;
+                }
+            }
+
+            // 3.5. Cập nhật cá 3D thật đang vùng vẫy dưới phao khi dòng cá
+            if (this.hookedFishMesh && reelState) {
+                const { progress, burst } = reelState;
+                const depthY = -0.62 + (progress / 100) * 0.45;
+                this.hookedFishMesh.position.set(
+                    this.bobberPos.x,
+                    depthY,
+                    this.bobberPos.z - 0.35
+                );
+                // Đầu cá hướng ra xa bến câu khi chống cự, lắc ngang liên tục
+                this.hookedFishMesh.rotation.y = -Math.PI / 2 + Math.sin(elapsed * (burst ? 15 : 8)) * 0.48;
+                if (this.hookedFishMesh.userData.tailPivot) {
+                    this.hookedFishMesh.userData.tailPivot.rotation.y = Math.sin(elapsed * (burst ? 24 : 14)) * 0.45;
                 }
             }
 
@@ -1901,7 +2446,7 @@
                 } else {
                     const scale = 1 + progress * r.maxRadius * 4;
                     r.mesh.scale.set(scale, scale, 1);
-                    r.mesh.material.opacity = (1 - progress) * 0.8;
+                    r.mesh.material.opacity = (1 - progress) * 0.78;
                 }
             }
 
@@ -1947,15 +2492,18 @@
                 antialias: true
             });
             this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            this.renderer.toneMappingExposure = 1.15;
+            this.renderer.outputEncoding = THREE.sRGBEncoding;
 
-            const ambient = new THREE.AmbientLight(0xffffff, 0.85);
-            this.scene.add(ambient);
+            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
+            this.scene.add(hemi);
 
-            const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+            const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.65);
             keyLight.position.set(3, 5, 4);
             this.scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.05);
             rimLight.position.set(-4, -2, -3);
             this.scene.add(rimLight);
 
@@ -2212,6 +2760,7 @@
             this.fishPullTimer = 1.1;
             this.fishBurstActive = false;
 
+            this.world.setHookedFish(this.currentCatch);
             sound.playSplash(1.35);
             this.world.spawnSplash(this.world.bobberPos.x, this.world.bobberPos.z, 14);
             this.showToast(`🐟 Đã dính cá! Giữ để kéo, thả khi dây căng đỏ!`);
@@ -2223,6 +2772,7 @@
             this.isHoldingInput = false;
             this.world.bobberVisible = false;
             this.world.rodBend = 0;
+            this.world.clearHookedFish();
 
             const isNewRecord = this.state.recordCatch(this.currentCatch);
             const isRare = ['Quý hiếm', 'Cực hiếm', 'Huyền thoại'].includes(this.currentCatch.species.rarity);
@@ -2237,6 +2787,7 @@
             this.isHoldingInput = false;
             this.world.bobberVisible = false;
             this.world.rodBend = 0;
+            this.world.clearHookedFish();
             this.currentCatch = null;
             this.updateHUD();
             if (message) this.showToast(message);
@@ -2599,7 +3150,10 @@
                 }
             }
 
-            this.world.update(dt, elapsed);
+            const reelState = (this.phase === 'REELING' && this.currentCatch)
+                ? { progress: this.reelProgress, burst: this.fishBurstActive }
+                : null;
+            this.world.update(dt, elapsed, reelState);
             this.preview.update(elapsed);
         }
     }
