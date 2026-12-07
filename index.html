@@ -126,7 +126,7 @@
                     <!-- Nút Cửa Hàng Nâng Cấp -->
                     <button id="btn-shop" class="game-btn bg-gradient-to-r from-emerald-600 to-teal-500 px-3.5 py-2 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 border border-emerald-300/30">
                         <span>🛒</span>
-                        <span>Nâng Cấp</span>
+                        <span>Cửa Hàng Ngư Cụ</span>
                     </button>
 
                     <!-- Nút Sổ Tay Cá -->
@@ -142,11 +142,11 @@
                 </div>
             </div>
 
-            <!-- KHU VỰC GIỮA MÀN HÌNH: Cảnh báo cắn câu, Thanh lực quăng & Thanh kéo cá -->
-            <div class="relative flex-1 flex flex-col items-center justify-center my-2">
+            <!-- KHU VỰC GIỮA MÀN HÌNH: Cảnh báo cắn câu & Bảng lực đặt gọn bên trái để thấy rõ cá kéo dây -->
+            <div class="relative flex-1 flex flex-col items-start justify-center my-2">
                 
                 <!-- Thông báo trạng thái nhanh (Toast) -->
-                <div id="status-toast" class="glass-panel px-5 py-2 rounded-full text-white font-bold text-sm sm:text-base tracking-wide transition-all duration-300 opacity-0 transform -translate-y-4 mb-4">
+                <div id="status-toast" class="self-center glass-panel px-5 py-2 rounded-full text-white font-bold text-sm sm:text-base tracking-wide transition-all duration-300 opacity-0 transform -translate-y-4 mb-4">
                     Sẵn sàng quăng cần!
                 </div>
 
@@ -160,29 +160,29 @@
                     </div>
                 </div>
 
-                <!-- THANH NẠP LỰC QUĂNG CẦN (Hiện khi nhấn giữ để quăng) -->
-                <div id="cast-power-container" class="hidden glass-panel p-3.5 rounded-2xl w-64 sm:w-80 flex flex-col items-center gap-2">
+                <!-- THANH NẠP LỰC QUĂNG CẦN (Đặt cạnh trái màn hình) -->
+                <div id="cast-power-container" class="hidden glass-panel p-3.5 rounded-2xl w-60 sm:w-72 flex flex-col items-center gap-2 ml-0 sm:ml-2">
                     <div class="flex justify-between w-full text-xs font-bold text-slate-200">
                         <span>LỰC QUĂNG CẦN</span>
                         <span id="cast-power-text" class="text-amber-300">0%</span>
                     </div>
                     <div class="relative w-full h-5 bg-slate-800 rounded-full overflow-hidden border border-slate-600 p-0.5">
-                        <!-- Vùng Hoàn Hảo (75% - 92%) -->
-                        <div class="absolute top-0 bottom-0 bg-emerald-400/40 border-x-2 border-emerald-300 z-10" style="left: 75%; width: 17%;"></div>
+                        <!-- Vùng Hoàn Hảo (tự động mở rộng theo cấp Cần Câu) -->
+                        <div id="cast-perfect-zone" class="absolute top-0 bottom-0 bg-emerald-400/45 border-x-2 border-emerald-300 z-10" style="left: 75%; width: 17%;"></div>
                         <!-- Thanh chạy lực -->
                         <div id="cast-power-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 rounded-full transition-none" style="width: 0%;"></div>
                     </div>
-                    <div class="text-[11px] text-emerald-300 font-semibold">Thả ra tại vùng xanh lá để đạt cú quăng Hoàn Hảo!</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold text-center">Thả tại vùng xanh lá để đạt cú quăng Hoàn Hảo!</div>
                 </div>
 
-                <!-- MINI-GAME KÉO CÁ & LỰC CĂNG DÂY (Hiện khi đang dòng cá) -->
-                <div id="reel-minigame-container" class="hidden glass-panel p-4 rounded-2xl w-72 sm:w-96 flex flex-col gap-3 border-2 border-sky-400/40">
-                    <div class="flex justify-between items-center">
+                <!-- MINI-GAME KÉO CÁ & LỰC CĂNG DÂY (Đặt gọn bên trái để nhìn rõ cá giằng co trên sông) -->
+                <div id="reel-minigame-container" class="hidden glass-panel p-3.5 rounded-2xl w-64 sm:w-80 flex flex-col gap-2.5 border-2 border-sky-400/40 ml-0 sm:ml-2">
+                    <div class="flex justify-between items-center gap-1">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
                             <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
                             Đang dòng cá!
                         </span>
-                        <span id="fish-distance-text" class="text-xs font-bold text-white bg-slate-800 px-2.5 py-0.5 rounded-full">Khoảng cách: 18m</span>
+                        <span id="fish-distance-text" class="text-[11px] font-bold text-white bg-slate-800 px-2.5 py-0.5 rounded-full">Khoảng cách: 18m</span>
                     </div>
 
                     <!-- Thanh Tiến Độ Kéo Cá Vào Bờ -->
@@ -191,7 +191,7 @@
                             <span>Tiến độ kéo vào bờ</span>
                             <span id="reel-progress-pct" class="text-emerald-300 font-bold">30%</span>
                         </div>
-                        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
                             <div id="reel-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-75" style="width: 30%;"></div>
                         </div>
                     </div>
@@ -199,16 +199,16 @@
                     <!-- Thanh Lực Căng Dây Cước -->
                     <div>
                         <div class="flex justify-between text-[11px] font-semibold mb-1">
-                            <span class="text-slate-300">Độ căng dây cước</span>
+                            <span class="text-slate-300">Tải dây (<span id="line-max-load-label" class="text-sky-300">2.5kg</span>)</span>
                             <span id="tension-status-text" class="text-emerald-400 font-bold">An toàn</span>
                         </div>
-                        <div class="relative w-full h-5 bg-slate-900 rounded-full overflow-hidden border border-slate-600 p-0.5">
+                        <div class="relative w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-600 p-0.5">
                             <div id="tension-bar" class="h-full bg-emerald-500 rounded-full transition-none" style="width: 20%;"></div>
                         </div>
                     </div>
 
-                    <div class="text-center text-xs font-bold text-amber-200 bg-slate-900/60 py-1.5 px-2 rounded-xl">
-                        Giữ chuột / Space để kéo • Thả ra khi dây chuyển ĐỎ!
+                    <div class="text-center text-[11px] font-bold text-amber-200 bg-slate-900/70 py-1 px-2 rounded-xl">
+                        Giữ để kéo • Thả tay khi dây chuyển ĐỎ!
                     </div>
                 </div>
             </div>
@@ -234,51 +234,85 @@
                     Phổ biến
                 </div>
                 <h2 id="catch-fish-name" class="text-2xl sm:text-3xl font-black text-white mb-1">Cá Rô Đồng</h2>
-                <p id="catch-fish-desc" class="text-xs sm:text-sm text-slate-300 mb-3">Loài cá quen thuộc ở các con sông quê Việt Nam.</p>
+                <p id="catch-fish-desc" class="text-xs sm:text-sm text-slate-300 mb-3 max-w-sm">
+                    Loài cá đồng quen thuộc ở vùng sông nước Miền Tây.
+                </p>
 
-                <!-- Khung Canvas 3D xem trước con cá vừa câu được -->
-                <div class="w-full h-48 sm:h-56 rounded-2xl bg-gradient-to-b from-sky-900/60 to-slate-900/90 border border-white/15 relative mb-4 overflow-hidden">
-                    <canvas id="preview-canvas" class="w-full h-full"></canvas>
-                    <div id="new-record-tag" class="hidden absolute top-2.5 right-2.5 bg-gradient-to-r from-amber-500 to-red-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-md uppercase animate-bounce">
-                        ★ Kỷ lục mới!
+                <!-- Khung xem trước 3D cá xoay cận cảnh -->
+                <div class="w-full h-44 sm:h-52 rounded-2xl bg-gradient-to-b from-sky-900/55 via-slate-900/75 to-slate-950/90 border border-slate-700/80 mb-3 relative overflow-hidden flex items-center justify-center">
+                    <canvas id="preview-canvas" class="w-full h-full block"></canvas>
+                    <div id="new-record-tag" class="hidden absolute top-2.5 right-2.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-lg">
+                        🏆 Kỷ lục mới!
                     </div>
                 </div>
 
-                <!-- Thông số cân nặng và tiền thưởng -->
-                <div class="grid grid-cols-2 gap-3 w-full mb-5">
-                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
-                        <div class="text-[11px] text-slate-400 uppercase font-bold">Cân nặng & Cỡ</div>
-                        <div id="catch-weight" class="text-lg sm:text-xl font-black text-sky-300">0.45 kg</div>
-                        <div id="catch-size-label" class="text-[11px] font-bold text-slate-300 mt-0.5">Cỡ nhỏ</div>
+                <!-- Thông số cân nặng, kích cỡ & phần thưởng -->
+                <div class="grid grid-cols-3 gap-2 w-full mb-4">
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cân nặng</div>
+                        <div id="catch-weight" class="text-sm sm:text-base font-black text-sky-300 mt-0.5">0.35 kg</div>
                     </div>
-                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
-                        <div class="text-[11px] text-slate-400 uppercase font-bold">Tiền thưởng</div>
-                        <div id="catch-reward" class="text-lg sm:text-xl font-black text-amber-300">+15 Xu</div>
-                        <div class="text-[11px] font-semibold text-emerald-400 mt-0.5">Đã cộng vào ví</div>
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Kích cỡ</div>
+                        <div id="catch-size-label" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5">Cỡ Nhỏ</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-2.5">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Giá bán</div>
+                        <div id="catch-reward" class="text-sm sm:text-base font-black text-amber-300 mt-0.5">+25 Xu</div>
                     </div>
                 </div>
 
-                <button id="btn-collect-fish" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-base sm:text-lg tracking-wide border border-emerald-200">
-                    BỎ VÀO GIỎ & TIẾP TỤC
+                <button id="btn-collect-fish" class="game-btn w-full bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-base py-3 rounded-2xl border border-emerald-200 shadow-lg">
+                    CẤT VÀO GIỎ & TIẾP TỤC
                 </button>
             </div>
         </div>
 
-        <!-- MODAL 2: CỬA HÀNG NÂNG CẤP -->
-        <div id="shop-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="glass-panel max-w-lg w-full rounded-3xl p-5 sm:p-6 border border-slate-600 flex flex-col max-h-[88vh]">
-                <div class="flex justify-between items-center pb-3 border-b border-slate-700">
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-2xl">🛒</span>
+        <!-- MODAL 2: CỬA HÀNG NÂNG CẤP 4 TAB MỞ RỘNG -->
+        <div id="shop-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div class="glass-panel max-w-4xl w-full rounded-3xl p-4 sm:p-6 border border-slate-600 flex flex-col max-h-[92vh]">
+                <!-- Header Cửa Hàng -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl shadow-lg">🛒</div>
                         <div>
-                            <h2 class="text-xl font-black text-white">Cửa Hàng Ngư Cụ</h2>
-                            <p class="text-xs text-slate-300">Nâng cấp trang bị để chinh phục thủy quái</p>
+                            <h2 class="text-lg sm:text-2xl font-black text-white">Cửa Hàng Ngư Cụ Miền Tây</h2>
+                            <p class="text-xs text-slate-300">Mở khóa & trang bị ngư cụ cao cấp để chinh phục thủy quái 35kg</p>
                         </div>
                     </div>
-                    <button id="close-shop-btn" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
+
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-900/90 border border-amber-400/40 px-3.5 py-1.5 rounded-2xl flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center">₫</span>
+                            <span id="shop-coin-display" class="text-sm sm:text-base font-black text-amber-300">100 Xu</span>
+                        </div>
+                        <button id="close-shop-btn" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
+                    </div>
                 </div>
 
-                <div id="shop-items-list" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1">
+                <!-- Thanh tóm tắt bộ trang bị đang mang -->
+                <div id="shop-equipped-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3 bg-slate-900/75 p-2.5 rounded-2xl border border-slate-700/80 text-xs">
+                    <!-- Render động bằng JS -->
+                </div>
+
+                <!-- 4 Tab Phân Loại Trang Bị -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                    <button data-shop-tab="rod" class="shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-emerald-500 text-slate-950 transition">
+                        🎣 Cần Câu (10)
+                    </button>
+                    <button data-shop-tab="line" class="shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        🧵 Dây Câu (10)
+                    </button>
+                    <button data-shop-tab="bait" class="shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        🪱 Mồi & Thính (12)
+                    </button>
+                    <button data-shop-tab="reel" class="shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        ⚙️ Máy Câu (8)
+                    </button>
+                </div>
+
+                <!-- Danh sách vật phẩm trong Tab đang chọn -->
+                <div id="shop-items-list" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-1">
                     <!-- Danh sách nâng cấp được render động bằng JS -->
                 </div>
             </div>
@@ -321,32 +355,29 @@
      */
 
     // ============================================================================
-    // 1. BỘ TỔNG HỢP ÂM THANH (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+    // 1. HỆ THỐNG TỔNG HỢP ÂM THANH WEB AUDIO API (SOUND ENGINE)
     // ============================================================================
     class SoundEngine {
         constructor() {
             this.ctx = null;
             this.enabled = true;
-            this.lastTickTime = 0;
+            this.lastReelTick = 0;
         }
 
         init() {
-            try {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.ctx = new AudioCtx();
                 }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            } catch (e) {
-                console.warn('Trình duyệt chưa cho phép khởi tạo âm thanh:', e);
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
             }
         }
 
         toggle() {
             this.enabled = !this.enabled;
-            if (this.enabled) this.init();
             return this.enabled;
         }
 
@@ -354,1257 +385,672 @@
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(180, now);
-                osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
-                osc.frequency.exponentialRampToValueAtTime(140, now + 0.32);
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.34);
 
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.18, now + 0.1);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            gain.gain.setValueAtTime(0.01, now);
+            gain.gain.linearRampToValueAtTime(0.16, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
 
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.35);
-            } catch (e) {}
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
         }
 
         playSplash(intensity = 1.0) {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const duration = 0.28 * Math.min(1.4, intensity);
-                const bufferSize = Math.floor(this.ctx.sampleRate * duration);
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-                }
+            const now = this.ctx.currentTime;
+            const duration = 0.28 * Math.min(1.5, intensity);
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+            }
 
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
 
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.setValueAtTime(750, now);
-                filter.Q.setValueAtTime(1.2, now);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(620, now);
+            filter.Q.value = 1.1;
 
-                const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(Math.min(0.3, 0.18 * intensity), now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.22 * Math.min(1.4, intensity), now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(this.ctx.destination);
-                noise.start(now);
-            } catch (e) {}
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
         }
 
         playNibble() {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(420, now);
-                osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(340, now + 0.09);
 
-                gain.gain.setValueAtTime(0.12, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
 
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.14);
-            } catch (e) {}
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
         }
 
         playBiteAlert() {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                [587.33, 880].forEach((freq, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
-
-                    gain.gain.setValueAtTime(0.14, now + i * 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.16);
-
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + i * 0.08);
-                    osc.stop(now + i * 0.08 + 0.17);
-                });
-            } catch (e) {}
+            const now = this.ctx.currentTime;
+            [780, 1040].forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                gain.gain.setValueAtTime(0.11, now + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + idx * 0.09 + 0.13);
+            });
         }
 
         playReelTick(tensionRatio = 0.3) {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                if (now - this.lastTickTime < 0.075) return;
-                this.lastTickTime = now;
+            const now = this.ctx.currentTime;
+            if (now - this.lastReelTick < 0.075) return;
+            this.lastReelTick = now;
 
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(320 + tensionRatio * 480, now);
-
-                gain.gain.setValueAtTime(0.07, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.05);
-            } catch (e) {}
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(360 + tensionRatio * 420, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.04);
         }
 
         playLineSnap() {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(75, now + 0.25);
-
-                gain.gain.setValueAtTime(0.24, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.27);
-            } catch (e) {}
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(920, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.24);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
         }
 
         playCatchFanfare(isRare = false) {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const notes = isRare
-                    ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
-                    : [523.25, 659.25, 783.99];
-                notes.forEach((freq, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-
-                    gain.gain.setValueAtTime(0.16, now + idx * 0.09);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
-
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + idx * 0.09);
-                    osc.stop(now + idx * 0.09 + 0.3);
-                });
-            } catch (e) {}
+            const now = this.ctx.currentTime;
+            const notes = isRare ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+            notes.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                gain.gain.setValueAtTime(0.14, now + i * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.09);
+                osc.stop(now + i * 0.09 + 0.34);
+            });
         }
 
         playUpgradeCoin() {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                [987.77, 1318.51].forEach((freq, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-
-                    gain.gain.setValueAtTime(0.14, now + idx * 0.07);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.18);
-
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + idx * 0.07);
-                    osc.stop(now + idx * 0.07 + 0.19);
-                });
-            } catch (e) {}
+            const now = this.ctx.currentTime;
+            [987.77, 1318.51].forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                gain.gain.setValueAtTime(0.12, now + idx * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + idx * 0.07);
+                osc.stop(now + idx * 0.07 + 0.22);
+            });
         }
     }
 
     const sound = new SoundEngine();
 
     // ============================================================================
-    // 1.5. TRÌNH TẠO KẾT CẤU & VẬT LIỆU SIÊU THỰC (PROCEDURAL PBR TEXTURES)
+    // 2. KẾT CẤU PBR SIÊU THỰC & CƠ SỞ DỮ LIỆU 18 LOÀI CÁ MIỀN TÂY
     // ============================================================================
     class RealisticTextures {
         constructor() {
-            this.cache = {};
+            this.skyCache = {};
+            this.fishMatCache = {};
+            this.waterBump = null;
         }
 
-        hexToRgb(hex) {
-            return {
-                r: (hex >> 16) & 255,
-                g: (hex >> 8) & 255,
-                b: hex & 255
-            };
-        }
-
-        rgbStr(rgb, alpha = 1, delta = 0) {
-            const r = Math.min(255, Math.max(0, Math.round(rgb.r + delta)));
-            const g = Math.min(255, Math.max(0, Math.round(rgb.g + delta)));
-            const b = Math.min(255, Math.max(0, Math.round(rgb.b + delta)));
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        /**
-         * Tạo vật liệu da/vảy cá 3D chân thực (Diffuse + Bump Map + độ bóng ướt nước)
-         */
-        getFishMaterials(species) {
-            if (this.cache[species.id]) return this.cache[species.id];
-
-            const size = 256;
-            const diffCanvas = document.createElement('canvas');
-            diffCanvas.width = size;
-            diffCanvas.height = size;
-            const ctx = diffCanvas.getContext('2d');
-
-            const bumpCanvas = document.createElement('canvas');
-            bumpCanvas.width = size;
-            bumpCanvas.height = size;
-            const bCtx = bumpCanvas.getContext('2d');
-
-            const topRgb = this.hexToRgb(species.bodyColor);
-            const botRgb = this.hexToRgb(species.bellyColor);
-
-            // Nền chuyển sắc tự nhiên từ lưng sẫm xuống bụng sáng bạc
-            const grad = ctx.createLinearGradient(0, 0, 0, size);
-            grad.addColorStop(0.0, this.rgbStr(topRgb, 1, -28));
-            grad.addColorStop(0.45, this.rgbStr(topRgb, 1, 5));
-            grad.addColorStop(0.72, this.rgbStr(botRgb, 1, -10));
-            grad.addColorStop(1.0, this.rgbStr(botRgb, 1, 18));
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, size, size);
-
-            // Nền bump map trung tính
-            bCtx.fillStyle = '#808080';
-            bCtx.fillRect(0, 0, size, size);
-
-            // Hoa văn đặc trưng từng loài (sọc rằn, đốm bông, vằn lóc)
-            if (species.id === 'sac_ran' || species.id === 'loc_bong' || species.id === 'loc_dong') {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
-                for (let x = 12; x < size; x += 28) {
-                    ctx.beginPath();
-                    ctx.ellipse(x, size * 0.42, 8, size * 0.34, 0.18, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            } else if (species.id === 'chach_lau') {
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.65)';
-                for (let i = 0; i < 36; i++) {
-                    const sx = (i * 43) % size;
-                    const sy = 40 + ((i * 67) % (size - 80));
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, 6 + (i % 4), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            } else if (species.id === 'bong_tuong') {
-                ctx.fillStyle = 'rgba(28, 25, 23, 0.32)';
-                for (let i = 0; i < 24; i++) {
-                    ctx.beginPath();
-                    ctx.ellipse((i * 53) % size, 35 + ((i * 71) % (size - 70)), 14, 9, 0.4, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            // Vẽ lớp vảy cá xếp ngói hoặc da trơn bóng mượt
-            const isScaleless = ['catfish', 'pangasius', 'eel'].includes(species.shape);
-            if (!isScaleless) {
-                const scaleR = species.id === 'ca_ho' ? 16 : 11;
-                for (let row = 0; row < size / (scaleR * 0.75); row++) {
-                    const y = row * scaleR * 0.75;
-                    const offsetX = (row % 2) * (scaleR * 0.5);
-                    for (let col = -1; col < size / scaleR + 2; col++) {
-                        const x = col * scaleR + offsetX;
-                        // Viền vảy ánh xà cừ
-                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-                        ctx.lineWidth = 1.2;
-                        ctx.beginPath();
-                        ctx.arc(x, y, scaleR * 0.52, -0.35 * Math.PI, 0.35 * Math.PI);
-                        ctx.stroke();
-
-                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
-                        ctx.beginPath();
-                        ctx.arc(x + 1, y + 1, scaleR * 0.52, -0.35 * Math.PI, 0.35 * Math.PI);
-                        ctx.stroke();
-
-                        // Nổi khối vảy trên bump map
-                        const bGrad = bCtx.createRadialGradient(x, y, 1, x, y, scaleR * 0.55);
-                        bGrad.addColorStop(0, '#d4d4d4');
-                        bGrad.addColorStop(0.8, '#8a8a8a');
-                        bGrad.addColorStop(1, '#4a4a4a');
-                        bCtx.fillStyle = bGrad;
-                        bCtx.beginPath();
-                        bCtx.arc(x, y, scaleR * 0.5, 0, Math.PI * 2);
-                        bCtx.fill();
-                    }
-                }
-            } else {
-                // Da trơn cá tra, cá trê, cá lăng: vân lỗ chân lông siêu mịn & ánh nhớt tự nhiên
-                for (let i = 0; i < 400; i++) {
-                    const x = (i * 73) % size;
-                    const y = (i * 137) % size;
-                    bCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-                    bCtx.fillRect(x, y, 2, 2);
-                }
-            }
-
-            // Đường bên chạy dọc thân cá (Lateral line)
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(0, size * 0.48);
-            ctx.quadraticCurveTo(size * 0.5, size * 0.53, size, size * 0.48);
-            ctx.stroke();
-
-            const diffTex = new THREE.CanvasTexture(diffCanvas);
-            diffTex.encoding = THREE.sRGBEncoding;
-            const bumpTex = new THREE.CanvasTexture(bumpCanvas);
-
-            const bodyMat = new THREE.MeshPhysicalMaterial({
-                map: diffTex,
-                bumpMap: bumpTex,
-                bumpScale: isScaleless ? 0.008 : 0.025,
-                roughness: isScaleless ? 0.22 : 0.28,
-                metalness: species.id === 'ca_ho' || species.id === 'ca_linh' ? 0.35 : 0.12,
-                clearcoat: 0.72,
-                clearcoatRoughness: 0.16
-            });
-
-            const bellyMat = new THREE.MeshPhysicalMaterial({
-                color: species.bellyColor,
-                roughness: 0.26,
-                metalness: 0.1,
-                clearcoat: 0.65,
-                clearcoatRoughness: 0.18
-            });
-
-            const finMat = new THREE.MeshPhysicalMaterial({
-                color: species.finColor,
-                roughness: 0.35,
-                transparent: true,
-                opacity: 0.88,
-                side: THREE.DoubleSide
-            });
-
-            const mats = { bodyMat, bellyMat, finMat };
-            this.cache[species.id] = mats;
-            return mats;
-        }
-
-        /**
-         * Kết cấu gợn sóng li ti trên mặt nước sông
-         */
-        getWaterBumpTexture() {
-            if (this.cache.waterBump) return this.cache.waterBump;
-            const size = 512;
+        getSkyTexture(mode = 'day') {
+            if (this.skyCache[mode]) return this.skyCache[mode];
             const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
+            canvas.width = 512;
+            canvas.height = 256;
             const ctx = canvas.getContext('2d');
-            const img = ctx.createImageData(size, size);
-            for (let y = 0; y < size; y++) {
-                for (let x = 0; x < size; x++) {
-                    const nx = (x / size) * Math.PI * 2;
-                    const ny = (y / size) * Math.PI * 2;
-                    const v1 = Math.sin(nx * 6 + Math.cos(ny * 4) * 1.4);
-                    const v2 = Math.cos(ny * 10 + Math.sin(nx * 5) * 1.2);
-                    const v3 = Math.sin((nx + ny) * 14);
-                    const val = Math.floor(((v1 * 0.45 + v2 * 0.35 + v3 * 0.2) * 0.5 + 0.5) * 255);
-                    const idx = (y * size + x) * 4;
-                    img.data[idx] = val;
-                    img.data[idx + 1] = val;
-                    img.data[idx + 2] = val;
-                    img.data[idx + 3] = 255;
-                }
-            }
-            ctx.putImageData(img, 0, 0);
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(9, 14);
-            this.cache.waterBump = tex;
-            return tex;
-        }
+            const grad = ctx.createLinearGradient(0, 0, 0, 256);
 
-        /**
-         * Kết cấu gỗ tự nhiên cho cầu bến câu
-         */
-        getWoodMaterial() {
-            if (this.cache.woodMat) return this.cache.woodMat;
-            const size = 256;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#6b4226';
-            ctx.fillRect(0, 0, size, size);
-
-            for (let y = 0; y < size; y += 2) {
-                const wave = Math.sin(y * 0.14) * 14;
-                ctx.fillStyle = y % 4 === 0 ? 'rgba(42, 24, 12, 0.26)' : 'rgba(146, 98, 57, 0.18)';
-                ctx.fillRect(0, y, size, 1.5);
-                ctx.fillStyle = 'rgba(30, 16, 8, 0.14)';
-                ctx.fillRect((y * 7 + wave + size) % size, y, 42, 1);
-            }
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.encoding = THREE.sRGBEncoding;
-            const mat = new THREE.MeshStandardMaterial({
-                map: tex,
-                bumpMap: tex,
-                bumpScale: 0.025,
-                roughness: 0.82,
-                metalness: 0.05
-            });
-            this.cache.woodMat = mat;
-            return mat;
-        }
-
-        /**
-         * Kết cấu đất phù sa & thảm cỏ tự nhiên hai bên bờ sông
-         */
-        getGrassMaterial(isDark = false) {
-            const key = isDark ? 'grassDark' : 'grassLight';
-            if (this.cache[key]) return this.cache[key];
-            const size = 256;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = isDark ? '#2d4c2b' : '#3b6434';
-            ctx.fillRect(0, 0, size, size);
-
-            for (let i = 0; i < 2400; i++) {
-                const x = (i * 97) % size;
-                const y = (i * 53) % size;
-                const tone = i % 4;
-                if (tone === 0) ctx.fillStyle = 'rgba(92, 68, 44, 0.35)'; // Đất phù sa
-                else if (tone === 1) ctx.fillStyle = 'rgba(74, 124, 54, 0.45)';
-                else if (tone === 2) ctx.fillStyle = 'rgba(34, 62, 30, 0.45)';
-                else ctx.fillStyle = 'rgba(116, 158, 72, 0.28)';
-                ctx.fillRect(x, y, 3, 6);
-            }
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(10, 10);
-            tex.encoding = THREE.sRGBEncoding;
-
-            const mat = new THREE.MeshStandardMaterial({
-                map: tex,
-                bumpMap: tex,
-                bumpScale: 0.04,
-                roughness: 0.92
-            });
-            this.cache[key] = mat;
-            return mat;
-        }
-
-        /**
-         * Kết cấu bầu trời quang học (Ban Ngày / Hoàng Hôn / Đêm Trăng)
-         */
-        getSkyTexture(mode) {
-            const key = `sky_${mode}`;
-            if (this.cache[key]) return this.cache[key];
-            const w = 512;
-            const h = 256;
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-
-            const grad = ctx.createLinearGradient(0, 0, 0, h);
             if (mode === 'day') {
                 grad.addColorStop(0.0, '#1d4ed8');
-                grad.addColorStop(0.32, '#3b82f6');
-                grad.addColorStop(0.52, '#93c5fd');
-                grad.addColorStop(0.62, '#e0f2fe');
-                grad.addColorStop(1.0, '#bae6fd');
+                grad.addColorStop(0.45, '#60a5fa');
+                grad.addColorStop(0.75, '#bae6fd');
+                grad.addColorStop(1.0, '#e0f2fe');
             } else if (mode === 'sunset') {
                 grad.addColorStop(0.0, '#1e1b4b');
-                grad.addColorStop(0.28, '#7c2d12');
-                grad.addColorStop(0.46, '#ea580c');
-                grad.addColorStop(0.56, '#fbbf24');
-                grad.addColorStop(1.0, '#fed7aa');
+                grad.addColorStop(0.35, '#9a3412');
+                grad.addColorStop(0.68, '#f97316');
+                grad.addColorStop(1.0, '#fde047');
             } else {
                 grad.addColorStop(0.0, '#020617');
-                grad.addColorStop(0.35, '#090d16');
-                grad.addColorStop(0.55, '#1e293b');
+                grad.addColorStop(0.5, '#0f172a');
+                grad.addColorStop(0.85, '#1e293b');
                 grad.addColorStop(1.0, '#0f172a');
             }
             ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
+            ctx.fillRect(0, 0, 512, 256);
 
             if (mode === 'night') {
-                // Vẽ ngàn sao lấp lánh trên bầu trời đêm
-                for (let i = 0; i < 220; i++) {
-                    const sx = (i * 131) % w;
-                    const sy = (i * 47) % Math.floor(h * 0.52);
+                ctx.fillStyle = '#f8fafc';
+                for (let i = 0; i < 95; i++) {
+                    const x = (i * 73) % 512;
+                    const y = (i * 37) % 145;
                     const r = (i % 3 === 0) ? 1.4 : 0.8;
-                    ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + (i % 5) * 0.11})`;
                     ctx.beginPath();
-                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
                     ctx.fill();
                 }
             } else {
-                // Vẽ các dải mây tự nhiên bồng bềnh
-                const cloudColor = mode === 'day' ? 'rgba(255, 255, 255, 0.34)' : 'rgba(254, 215, 170, 0.28)';
-                ctx.fillStyle = cloudColor;
-                for (let i = 0; i < 18; i++) {
-                    const cx = (i * 89 + 20) % w;
-                    const cy = 48 + (i % 5) * 16;
+                ctx.fillStyle = mode === 'day' ? 'rgba(255,255,255,0.42)' : 'rgba(254,215,170,0.28)';
+                for (let c = 0; c < 14; c++) {
+                    const cx = (c * 89 + 30) % 480;
+                    const cy = 42 + (c % 4) * 22;
                     ctx.beginPath();
-                    ctx.ellipse(cx, cy, 34 + (i % 3) * 14, 7 + (i % 2) * 4, 0, 0, Math.PI * 2);
+                    ctx.ellipse(cx, cy, 38 + (c % 3) * 14, 11, 0, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.encoding = THREE.sRGBEncoding;
-            this.cache[key] = tex;
+            this.skyCache[mode] = tex;
             return tex;
+        }
+
+        getWaterBumpTexture() {
+            if (this.waterBump) return this.waterBump;
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let y = 0; y < 256; y += 2) {
+                for (let x = 0; x < 256; x += 2) {
+                    const v = Math.sin(x * 0.12 + Math.cos(y * 0.08) * 2) * 32 +
+                              Math.cos(y * 0.16 + x * 0.05) * 28 + 128;
+                    const c = Math.max(0, Math.min(255, Math.round(v)));
+                    ctx.fillStyle = `rgb(${c},${c},${c})`;
+                    ctx.fillRect(x, y, 2, 2);
+                }
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(10, 14);
+            this.waterBump = tex;
+            return tex;
+        }
+
+        getGrassMaterial(isDark = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = isDark ? '#1e3f20' : '#2d5a27';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let i = 0; i < 900; i++) {
+                const x = (i * 53) % 256;
+                const y = (i * 97) % 256;
+                ctx.fillStyle = i % 3 === 0 ? 'rgba(132,204,22,0.18)' : (i % 2 === 0 ? 'rgba(20,40,18,0.28)' : 'rgba(120,85,50,0.16)');
+                ctx.fillRect(x, y, 3, 6);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(8, 8);
+            tex.encoding = THREE.sRGBEncoding;
+            return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+        }
+
+        getWoodMaterial() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#6b4423';
+            ctx.fillRect(0, 0, 256, 128);
+            for (let y = 0; y < 128; y += 3) {
+                ctx.fillStyle = y % 6 === 0 ? 'rgba(42,24,10,0.35)' : 'rgba(160,115,70,0.22)';
+                ctx.fillRect(0, y, 256, 2);
+            }
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
+        }
+
+        getFishScaleMaterial(species) {
+            if (this.fishMatCache[species.id]) return this.fishMatCache[species.id];
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const backHex = '#' + species.color.toString(16).padStart(6, '0');
+            const bellyHex = '#' + species.bellyColor.toString(16).padStart(6, '0');
+            const grad = ctx.createLinearGradient(0, 0, 0, 128);
+            grad.addColorStop(0.0, backHex);
+            grad.addColorStop(0.52, backHex);
+            grad.addColorStop(0.76, bellyHex);
+            grad.addColorStop(1.0, bellyHex);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 128);
+
+            // Hoa văn vảy hoặc đốm đặc trưng từng loài
+            if (!species.scaleless) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                ctx.lineWidth = 1.2;
+                for (let y = 14; y < 110; y += 14) {
+                    const offset = (y / 14) % 2 === 0 ? 0 : 8;
+                    for (let x = 8; x < 248; x += 16) {
+                        ctx.beginPath();
+                        ctx.arc(x + offset, y, 8, -Math.PI * 0.45, Math.PI * 0.45);
+                        ctx.stroke();
+                    }
+                }
+            }
+            if (species.pattern === 'stripes') {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+                for (let x = 35; x < 220; x += 26) {
+                    ctx.fillRect(x, 12, 9, 86);
+                }
+            } else if (species.pattern === 'spots') {
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+                for (let i = 0; i < 36; i++) {
+                    ctx.beginPath();
+                    ctx.arc((i * 37 + 20) % 230, 24 + (i * 19) % 72, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            const mat = new THREE.MeshPhysicalMaterial({
+                map: tex,
+                roughness: species.scaleless ? 0.18 : 0.28,
+                metalness: species.id === 'ca_ho' ? 0.35 : 0.12,
+                clearcoat: 0.92,
+                clearcoatRoughness: 0.12
+            });
+            this.fishMatCache[species.id] = mat;
+            return mat;
         }
     }
 
     const textures = new RealisticTextures();
 
-    // ============================================================================
-    // 2. DỮ LIỆU 18 LOÀI CÁ NƯỚC NGỌT MIỀN TÂY & TRÌNH TẠO MÔ HÌNH 3D CHI TIẾT
-    // ============================================================================
     const FISH_SPECIES = [
-        // --- NHÓM CỠ SIÊU NHỎ & NHỎ (0.05 kg - 0.50 kg) ---
         {
-            id: 'ca_linh',
-            name: 'Cá Linh Mùa Nước Nổi',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-slate-600 text-slate-100',
-            borderColor: 'border-slate-500',
-            minWeight: 0.05,
-            maxWeight: 0.18,
-            baseReward: 10,
-            spawnWeight: 24,
-            strength: 0.45,
-            bodyColor: 0x94a3b8,
-            bellyColor: 0xf8fafc,
-            finColor: 0xcbd5e1,
-            shape: 'tiny_silver',
-            scale: 0.44,
-            desc: 'Loài cá nhỏ bé ánh bạc đặc trưng mùa nước nổi miền Tây, bơi thành đàn dày đặc.'
+            id: 'ca_linh', name: 'Cá Linh Mùa Nước Nổi', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.05, maxWeight: 0.18, baseReward: 15, strength: 0.55, spawnWeight: 26,
+            shape: 'slender', color: 0x94a3b8, bellyColor: 0xf8fafc, finColor: 0xcbd5e1, sizeScale: 0.62,
+            desc: 'Đặc sản trứ danh mùa nước nổi Cửu Long, thân nhỏ ánh bạc bơi thành đàn lớn.'
         },
         {
-            id: 'sac_ran',
-            name: 'Cá Sặc Rằn',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-slate-600 text-slate-100',
-            borderColor: 'border-slate-500',
-            minWeight: 0.10,
-            maxWeight: 0.35,
-            baseReward: 14,
-            spawnWeight: 22,
-            strength: 0.55,
-            bodyColor: 0x64748b,
-            bellyColor: 0xcbd5e1,
-            finColor: 0x475569,
-            shape: 'gourami',
-            scale: 0.56,
-            desc: 'Thân dẹt có các sọc rằn ngang đặc trưng vùng đồng ruộng U Minh, Đồng Tháp Mười.'
+            id: 'sac_ran', name: 'Cá Sặc Rằn', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.10, maxWeight: 0.35, baseReward: 22, strength: 0.65, spawnWeight: 22,
+            shape: 'disc', pattern: 'stripes', color: 0x57534e, bellyColor: 0xd6d3d1, finColor: 0x78716c, sizeScale: 0.72,
+            desc: 'Thân dẹt có các sọc rằn ngang đặc trưng, hay ẩn nấp dưới bóng lục bình.'
         },
         {
-            id: 'ro_dong',
-            name: 'Cá Rô Đồng',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-slate-600 text-slate-100',
-            borderColor: 'border-slate-500',
-            minWeight: 0.15,
-            maxWeight: 0.50,
-            baseReward: 18,
-            spawnWeight: 22,
-            strength: 0.65,
-            bodyColor: 0x4d7c3f,
-            bellyColor: 0xcbd5a1,
-            finColor: 0x36532b,
-            shape: 'standard',
-            scale: 0.68,
-            desc: 'Loài cá nhỏ nhắn, vảy cứng màu xanh rêu quen thuộc dọc các mương vườn, bờ sông quê.'
-        },
-
-        // --- NHÓM CỠ TRUNG BÌNH (0.30 kg - 2.60 kg) ---
-        {
-            id: 'that_lat',
-            name: 'Cá Thát Lát',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-cyan-700 text-white',
-            borderColor: 'border-cyan-400',
-            minWeight: 0.30,
-            maxWeight: 1.10,
-            baseReward: 28,
-            spawnWeight: 18,
-            strength: 0.80,
-            bodyColor: 0x94a3b8,
-            bellyColor: 0xe2e8f0,
-            finColor: 0x64748b,
-            shape: 'knifefish',
-            scale: 0.84,
-            desc: 'Thân dẹt mỏng ánh bạc như lưỡi dao, vây bụng chạy dài uốn lượn mềm mại dưới nước.'
+            id: 'ro_dong', name: 'Cá Rô Đồng', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.15, maxWeight: 0.50, baseReward: 28, strength: 0.75, spawnWeight: 22,
+            shape: 'standard', color: 0x4d7c0f, bellyColor: 0xd9f99d, finColor: 0x65a30d, sizeScale: 0.78,
+            desc: 'Cá rô đồng mập mạp, vây lưng sắc nhọn, thịt thơm béo quanh năm.'
         },
         {
-            id: 'bong_tuong',
-            name: 'Cá Bống Tượng',
-            rarity: 'Ít gặp',
-            rarityColor: 'bg-amber-700 text-white',
-            borderColor: 'border-amber-500',
-            minWeight: 0.45,
-            maxWeight: 1.80,
-            baseReward: 52,
-            spawnWeight: 13,
-            strength: 0.95,
-            bodyColor: 0x5c4033,
-            bellyColor: 0xd6c7b2,
-            finColor: 0x3e2723,
-            shape: 'goby',
-            scale: 0.92,
-            desc: 'Thân tròn lẳn phủ hoa văn nâu trầm, ẩn mình dưới gốc cây ven rạch, thịt trắng ngọt.'
+            id: 'that_lat', name: 'Cá Thát Lát', rarity: 'Khá hiếm',
+            rarityColor: 'bg-emerald-600 text-white', borderColor: 'border-emerald-400',
+            minWeight: 0.30, maxWeight: 1.10, baseReward: 55, strength: 0.95, spawnWeight: 14,
+            shape: 'knife', color: 0x64748b, bellyColor: 0xf1f5f9, finColor: 0x94a3b8, sizeScale: 0.92,
+            desc: 'Thân dẹt mỏng như lưỡi dao, vây hậu môn kéo dài uyển chuyển dưới nước.'
         },
         {
-            id: 'me_vinh',
-            name: 'Cá Mè Vinh',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-teal-700 text-white',
-            borderColor: 'border-teal-400',
-            minWeight: 0.50,
-            maxWeight: 2.20,
-            baseReward: 36,
-            spawnWeight: 17,
-            strength: 0.90,
-            bodyColor: 0xcbd5e1,
-            bellyColor: 0xf8fafc,
-            finColor: 0xfb7185,
-            shape: 'diamond',
-            scale: 0.98,
-            desc: 'Thân hình thoi vảy trắng bạc lấp lánh dưới nắng, vây đuôi và vây bụng phớt hồng.'
+            id: 'bong_tuong', name: 'Cá Bống Tượng', rarity: 'Khá hiếm',
+            rarityColor: 'bg-emerald-600 text-white', borderColor: 'border-emerald-400',
+            minWeight: 0.45, maxWeight: 1.80, baseReward: 75, strength: 1.05, spawnWeight: 12,
+            shape: 'standard', pattern: 'stripes', color: 0x713f12, bellyColor: 0xfef3c7, finColor: 0x92400e, sizeScale: 0.96,
+            desc: 'Loài cá bống kích thước lớn vùng sông Hậu, thịt trắng chắc cực kỳ giá trị.'
         },
         {
-            id: 'dieu_hong',
-            name: 'Cá Diêu Hồng',
-            rarity: 'Phổ biến',
-            rarityColor: 'bg-rose-600 text-white',
-            borderColor: 'border-rose-400',
-            minWeight: 0.60,
-            maxWeight: 1.80,
-            baseReward: 38,
-            spawnWeight: 18,
-            strength: 0.88,
-            bodyColor: 0xf43f5e,
-            bellyColor: 0xfecdd3,
-            finColor: 0xfb7185,
-            shape: 'standard',
-            scale: 0.95,
-            desc: 'Sắc hồng cam rực rỡ, bơi thành từng đàn nhỏ ở tầng nước giữa trên sông Tiền, sông Hậu.'
+            id: 'me_vinh', name: 'Cá Mè Vinh', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.50, maxWeight: 2.20, baseReward: 65, strength: 1.10, spawnWeight: 15,
+            shape: 'disc', color: 0x94a3b8, bellyColor: 0xf8fafc, finColor: 0xf59e0b, sizeScale: 1.02,
+            desc: 'Vảy trắng sáng lấp lánh, vây đuôi và vây bụng phớt vàng cam đẹp mắt.'
         },
         {
-            id: 'loc_dong',
-            name: 'Cá Lóc Đồng',
-            rarity: 'Ít gặp',
-            rarityColor: 'bg-emerald-700 text-white',
-            borderColor: 'border-emerald-400',
-            minWeight: 0.70,
-            maxWeight: 2.40,
-            baseReward: 58,
-            spawnWeight: 14,
-            strength: 1.15,
-            bodyColor: 0x1e293b,
-            bellyColor: 0xcbd5e1,
-            finColor: 0x0f172a,
-            shape: 'long',
-            scale: 1.08,
-            desc: 'Đầu dẹt vảy đen nhánh săn mồi dọc đám lục bình ven bờ, cú đớp mồi cực nhạy.'
+            id: 'dieu_hong', name: 'Cá Diêu Hồng', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.60, maxWeight: 1.80, baseReward: 70, strength: 1.08, spawnWeight: 14,
+            shape: 'disc', color: 0xf43f5e, bellyColor: 0xffe4e6, finColor: 0xfb7185, sizeScale: 1.0,
+            desc: 'Sắc hồng cam rực rỡ dưới nắng sông, sức kéo khỏe và rất háu ăn.'
         },
         {
-            id: 'chach_lau',
-            name: 'Cá Chạch Lấu',
-            rarity: 'Quý hiếm',
-            rarityColor: 'bg-yellow-600 text-white',
-            borderColor: 'border-yellow-400',
-            minWeight: 0.60,
-            maxWeight: 2.50,
-            baseReward: 115,
-            spawnWeight: 8,
-            strength: 1.35,
-            bodyColor: 0x292524,
-            bellyColor: 0xfacc15,
-            finColor: 0xeab308,
-            shape: 'eel',
-            scale: 1.16,
-            desc: 'Thân dài thuôn như lươn điểm hoa văn vàng nghệ bắt mắt, chuyên ẩn mình tầng đáy.'
+            id: 'loc_dong', name: 'Cá Lóc Đồng', rarity: 'Khá hiếm',
+            rarityColor: 'bg-emerald-600 text-white', borderColor: 'border-emerald-400',
+            minWeight: 0.70, maxWeight: 2.40, baseReward: 95, strength: 1.25, spawnWeight: 12,
+            shape: 'snakehead', pattern: 'stripes', color: 0x3f3f46, bellyColor: 0xe4e4e7, finColor: 0x52525b, sizeScale: 1.08,
+            desc: 'Thợ săn vùng kênh rạch với cú táp mồi chớp nhoáng và những cú quẫy mạnh mẽ.'
         },
         {
-            id: 'tre_vang',
-            name: 'Cá Trê Vàng',
-            rarity: 'Ít gặp',
-            rarityColor: 'bg-amber-600 text-white',
-            borderColor: 'border-amber-400',
-            minWeight: 0.80,
-            maxWeight: 2.60,
-            baseReward: 68,
-            spawnWeight: 12,
-            strength: 1.25,
-            bodyColor: 0xb45309,
-            bellyColor: 0xfde68a,
-            finColor: 0x78350f,
-            shape: 'catfish',
-            scale: 1.12,
-            desc: 'Da trơn vàng óng mượt mà với bộ râu dài nhạy bén, thường kiếm ăn ở tầng đáy sông.'
-        },
-
-        // --- NHÓM CỠ LỚN (1.50 kg - 9.50 kg) ---
-        {
-            id: 'chep_vang',
-            name: 'Cá Chép Vàng',
-            rarity: 'Ít gặp',
-            rarityColor: 'bg-amber-600 text-white',
-            borderColor: 'border-amber-400',
-            minWeight: 1.50,
-            maxWeight: 3.80,
-            baseReward: 82,
-            spawnWeight: 11,
-            strength: 1.32,
-            bodyColor: 0xeab308,
-            bellyColor: 0xfef08a,
-            finColor: 0xd97706,
-            shape: 'carp',
-            scale: 1.24,
-            desc: 'Vảy vàng óng ánh như đồng xu, rất khôn ngoan và vùng vẫy mạnh khi mắc câu.'
+            id: 'chach_lau', name: 'Cá Chạch Lấu', rarity: 'Quý hiếm',
+            rarityColor: 'bg-sky-600 text-white', borderColor: 'border-sky-400',
+            minWeight: 0.60, maxWeight: 2.50, baseReward: 140, strength: 1.32, spawnWeight: 8,
+            shape: 'eel', scaleless: true, pattern: 'spots', color: 0x422006, bellyColor: 0xd97706, finColor: 0x78350f, sizeScale: 1.12,
+            desc: 'Thân dài thuôn lẳn phủ đốm vàng cam độc đáo, đặc sản tiến vua vùng sông nước.'
         },
         {
-            id: 'loc_bong',
-            name: 'Cá Lóc Bông',
-            rarity: 'Quý hiếm',
-            rarityColor: 'bg-teal-600 text-white',
-            borderColor: 'border-teal-400',
-            minWeight: 2.20,
-            maxWeight: 5.80,
-            baseReward: 135,
-            spawnWeight: 9,
-            strength: 1.55,
-            bodyColor: 0x134e4a,
-            bellyColor: 0xe2e8f0,
-            finColor: 0x0f766e,
-            shape: 'long',
-            scale: 1.42,
-            desc: 'Kẻ săn mồi cỡ lớn với hoa văn vằn vện oai vệ, cú táp mồi dứt khoát và đầy uy lực.'
+            id: 'tre_vang', name: 'Cá Trê Vàng', rarity: 'Phổ biến',
+            rarityColor: 'bg-slate-600 text-white', borderColor: 'border-slate-500',
+            minWeight: 0.80, maxWeight: 2.60, baseReward: 85, strength: 1.22, spawnWeight: 13,
+            shape: 'catfish', scaleless: true, whiskers: true, color: 0xa16207, bellyColor: 0xfef08a, finColor: 0xca8a04, sizeScale: 1.06,
+            desc: 'Da trơn vàng nghệ, râu dài nhạy bén, thường kiếm ăn ở tầng đáy sông.'
         },
         {
-            id: 'lang_nha',
-            name: 'Cá Lăng Nha',
-            rarity: 'Quý hiếm',
-            rarityColor: 'bg-purple-600 text-white',
-            borderColor: 'border-purple-400',
-            minWeight: 2.00,
-            maxWeight: 6.20,
-            baseReward: 165,
-            spawnWeight: 7,
-            strength: 1.65,
-            bodyColor: 0x475569,
-            bellyColor: 0xe2e8f0,
-            finColor: 0xef4444,
-            shape: 'catfish',
-            scale: 1.46,
-            desc: 'Cá da trơn đặc sản vùng ngã ba sông sâu, lưng xám xanh và vây đuôi đỏ cam rực rỡ.'
+            id: 'chep_vang', name: 'Cá Chép Vàng', rarity: 'Khá hiếm',
+            rarityColor: 'bg-emerald-600 text-white', borderColor: 'border-emerald-400',
+            minWeight: 1.50, maxWeight: 3.80, baseReward: 135, strength: 1.40, spawnWeight: 10,
+            shape: 'standard', whiskers: true, color: 0xd97706, bellyColor: 0xfef08a, finColor: 0xea580c, sizeScale: 1.18,
+            desc: 'Bộ vảy vàng óng ánh như đồng tiền cổ, sức bền dẻo dai khi dòng cá.'
         },
         {
-            id: 'tai_tuong',
-            name: 'Cá Tai Tượng Khổng Lồ',
-            rarity: 'Cực hiếm',
-            rarityColor: 'bg-sky-600 text-white',
-            borderColor: 'border-sky-300',
-            minWeight: 3.50,
-            maxWeight: 7.50,
-            baseReward: 240,
-            spawnWeight: 5,
-            strength: 1.85,
-            bodyColor: 0x334155,
-            bellyColor: 0x94a3b8,
-            finColor: 0x0284c7,
-            shape: 'disc',
-            scale: 1.56,
-            desc: 'Thân hình dẹt tròn to lớn như chiếc quạt mo, sức ghì nước nặng tựa tảng đá.'
+            id: 'loc_bong', name: 'Cá Lóc Bông', rarity: 'Quý hiếm',
+            rarityColor: 'bg-sky-600 text-white', borderColor: 'border-sky-400',
+            minWeight: 2.20, maxWeight: 5.80, baseReward: 210, strength: 1.65, spawnWeight: 7,
+            shape: 'snakehead', pattern: 'spots', color: 0x1e293b, bellyColor: 0xf1f5f9, finColor: 0x334155, sizeScale: 1.32,
+            desc: 'Hoa văn đốm bông đen trắng uy dũng, những cú lao nước cực kỳ dữ dội.'
         },
         {
-            id: 'ca_tra',
-            name: 'Cá Tra Sông Hậu',
-            rarity: 'Quý hiếm',
-            rarityColor: 'bg-indigo-600 text-white',
-            borderColor: 'border-indigo-400',
-            minWeight: 6.00,
-            maxWeight: 8.00,
-            baseReward: 225,
-            spawnWeight: 8,
-            strength: 1.88,
-            bodyColor: 0x475569,
-            bellyColor: 0xf1f5f9,
-            finColor: 0x334155,
-            shape: 'pangasius',
-            scale: 1.66,
-            desc: 'Đặc sản trứ danh vùng sông nước nặng từ 6kg đến 8kg, lưng xám xanh bụng bạc, ghì đáy cực khỏe.'
+            id: 'lang_nha', name: 'Cá Lăng Nha', rarity: 'Quý hiếm',
+            rarityColor: 'bg-sky-600 text-white', borderColor: 'border-sky-400',
+            minWeight: 2.00, maxWeight: 6.20, baseReward: 230, strength: 1.70, spawnWeight: 7,
+            shape: 'catfish', scaleless: true, whiskers: true, color: 0x475569, bellyColor: 0xf8fafc, finColor: 0x64748b, sizeScale: 1.34,
+            desc: 'Cá da trơn đầu dẹt sống ở ngã ba sông nước chảy xiết, thịt thơm ngon nổi tiếng.'
         },
         {
-            id: 'bong_lau',
-            name: 'Cá Bông Lau',
-            rarity: 'Cực hiếm',
-            rarityColor: 'bg-cyan-600 text-white',
-            borderColor: 'border-cyan-300',
-            minWeight: 4.00,
-            maxWeight: 9.50,
-            baseReward: 320,
-            spawnWeight: 4,
-            strength: 2.02,
-            bodyColor: 0x64748b,
-            bellyColor: 0xffffff,
-            finColor: 0x38bdf8,
-            shape: 'pangasius',
-            scale: 1.76,
-            desc: 'Thân thuôn dài trắng bạc ánh xanh ngọc, loài cá da trơn quý giá bậc nhất sông Cửu Long.'
-        },
-
-        // --- NHÓM THỦY QUÁI KHỔNG LỒ & HUYỀN THOẠI (14.0 kg - 35.0 kg) ---
-        {
-            id: 'ca_tra_dau',
-            name: 'Cá Tra Dầu',
-            rarity: 'Cực hiếm',
-            rarityColor: 'bg-rose-700 text-white',
-            borderColor: 'border-rose-400',
-            minWeight: 14.00,
-            maxWeight: 28.00,
-            baseReward: 540,
-            spawnWeight: 2.5,
-            strength: 2.35,
-            bodyColor: 0x1e293b,
-            bellyColor: 0xcbd5e1,
-            finColor: 0x0f172a,
-            shape: 'pangasius',
-            scale: 2.15,
-            desc: 'Thủy quái khổng lồ của dòng Mekong với chiếc đầu to bè, lực kéo mạnh như trâu mộng!'
+            id: 'tai_tuong', name: 'Cá Tai Tượng Khổng Lồ', rarity: 'Quý hiếm',
+            rarityColor: 'bg-sky-600 text-white', borderColor: 'border-sky-400',
+            minWeight: 3.50, maxWeight: 7.50, baseReward: 260, strength: 1.80, spawnWeight: 6,
+            shape: 'disc', color: 0x334155, bellyColor: 0x94a3b8, finColor: 0x475569, sizeScale: 1.42,
+            desc: 'Thân hình bầu dục to lớn như chiếc quạt, ghì nước tạo lực cản rất nặng.'
         },
         {
-            id: 'ca_ho',
-            name: 'Cá Hô Khổng Lồ',
-            rarity: 'Huyền thoại',
-            rarityColor: 'bg-gradient-to-r from-amber-500 to-red-600 text-white',
-            borderColor: 'border-amber-300',
-            minWeight: 16.00,
-            maxWeight: 35.00,
-            baseReward: 850,
-            spawnWeight: 1.5,
-            strength: 2.60,
-            bodyColor: 0x92400e,
-            bellyColor: 0xfbbf24,
-            finColor: 0xd97706,
-            shape: 'giant_carp',
-            scale: 2.35,
-            desc: 'Vua của các loài cá có vảy vùng sông nước Cửu Long, vảy to như đồng xu đồng ánh vàng rực rỡ!'
+            id: 'ca_tra', name: 'Cá Tra Sông Hậu', rarity: 'Quý hiếm',
+            rarityColor: 'bg-sky-600 text-white', borderColor: 'border-sky-400',
+            minWeight: 6.00, maxWeight: 8.00, baseReward: 310, strength: 1.92, spawnWeight: 6.5,
+            shape: 'torpedo', scaleless: true, whiskers: true, color: 0x475569, bellyColor: 0xf8fafc, finColor: 0x334155, sizeScale: 1.52,
+            desc: 'Cá tra sông Hậu nặng từ 6kg đến 8kg, thân hình ngư lôi lao đáy cực mạnh.'
+        },
+        {
+            id: 'bong_lau', name: 'Cá Bông Lau', rarity: 'Cực hiếm',
+            rarityColor: 'bg-purple-600 text-white', borderColor: 'border-purple-400',
+            minWeight: 4.00, maxWeight: 9.50, baseReward: 390, strength: 2.05, spawnWeight: 4.5,
+            shape: 'torpedo', scaleless: true, whiskers: true, color: 0x64748b, bellyColor: 0xffffff, finColor: 0xfbbf24, sizeScale: 1.58,
+            desc: 'Lưng xanh xám ánh bạc, bụng trắng muốt, đặc sản quý giá vùng hạ lưu sông Tiền.'
+        },
+        {
+            id: 'ca_tra_dau', name: 'Cá Tra Dầu', rarity: 'Cực hiếm',
+            rarityColor: 'bg-purple-600 text-white', borderColor: 'border-purple-400',
+            minWeight: 14.00, maxWeight: 28.00, baseReward: 780, strength: 2.55, spawnWeight: 2.2,
+            shape: 'torpedo', scaleless: true, whiskers: true, color: 0x334155, bellyColor: 0xe2e8f0, finColor: 0x1e293b, sizeScale: 1.95,
+            desc: 'Gã khổng lồ nước ngọt sông Mekong, đầu to bẹt và sức kéo đủ bẻ cong mọi cần câu.'
+        },
+        {
+            id: 'ca_ho', name: 'Cá Hô Khổng Lồ', rarity: 'Huyền thoại',
+            rarityColor: 'bg-gradient-to-r from-amber-500 to-red-500 text-white', borderColor: 'border-amber-400',
+            minWeight: 16.00, maxWeight: 35.00, baseReward: 1250, strength: 2.85, spawnWeight: 1.4,
+            shape: 'standard', whiskers: true, color: 0xb45309, bellyColor: 0xfef08a, finColor: 0xdc2626, sizeScale: 2.15,
+            desc: 'Vua của các loài cá có vảy vùng Cửu Long, vảy ánh đồng rực rỡ nặng tới 35kg!'
         }
     ];
 
-    /**
-     * Phân loại nhãn kích thước trực quan dựa theo cân nặng
-     */
     function getFishSizeCategory(weight) {
-        if (weight < 0.25) return 'Cỡ siêu nhỏ';
-        if (weight < 0.80) return 'Cỡ nhỏ';
-        if (weight < 2.80) return 'Cỡ trung bình';
-        if (weight < 10.0) return 'Cỡ lớn';
-        return 'Khổng lồ';
+        if (weight < 0.4) return 'Cỡ Siêu Nhỏ';
+        if (weight < 1.5) return 'Cỡ Nhỏ';
+        if (weight < 4.0) return 'Cỡ Trung Bình';
+        if (weight < 10.0) return 'Cỡ Lớn';
+        if (weight < 20.0) return 'Cỡ Khổng Lồ';
+        return 'Thủy Quái Huyền Thoại';
     }
 
-    /**
-     * Tạo mô hình 3D ghép khối chi tiết cho từng loài cá (hỗ trợ tỷ lệ kích thước theo cân nặng)
-     */
     function createFishMesh(species, weightRatio = 0.5) {
         const group = new THREE.Group();
+        const bodyMat = textures.getFishScaleMaterial(species);
+        const finMat = new THREE.MeshPhysicalMaterial({
+            color: species.finColor || species.color,
+            roughness: 0.35,
+            transparent: true,
+            opacity: 0.88,
+            side: THREE.DoubleSide
+        });
 
-        const { bodyMat, bellyMat, finMat } = textures.getFishMaterials(species);
+        // Tỷ lệ thân hình theo dáng loài cá
+        let sx = 1.0, sy = 0.42, sz = 0.28;
+        if (species.shape === 'slender') { sx = 1.05; sy = 0.28; sz = 0.20; }
+        else if (species.shape === 'disc') { sx = 0.95; sy = 0.58; sz = 0.22; }
+        else if (species.shape === 'knife') { sx = 1.15; sy = 0.46; sz = 0.16; }
+        else if (species.shape === 'snakehead') { sx = 1.25; sy = 0.32; sz = 0.30; }
+        else if (species.shape === 'eel') { sx = 1.55; sy = 0.22; sz = 0.20; }
+        else if (species.shape === 'catfish' || species.shape === 'torpedo') { sx = 1.32; sy = 0.36; sz = 0.34; }
 
-        let bodyLength = 1.0;
+        // Thân chính
+        const bodyGeo = new THREE.SphereGeometry(0.55, 22, 16);
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.scale.set(sx, sy, sz);
+        bodyMesh.castShadow = true;
+        group.add(bodyMesh);
 
-        if (species.shape === 'pangasius') {
-            // Cá Tra Sông Hậu, Cá Bông Lau, Cá Tra Dầu: Thân ngư lôi, đầu dẹt rộng, lưng xám xanh, bụng bạc
-            bodyLength = 1.38;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 28, 22);
-            bodyGeo.scale(1.68, 0.58, 0.54);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
+        // Vây lưng
+        const dorsalGeo = new THREE.ConeGeometry(0.16 * sx, 0.34 * sy * 2.2, 4);
+        const dorsalFin = new THREE.Mesh(dorsalGeo, finMat);
+        dorsalFin.position.set(-0.04 * sx, 0.48 * sy, 0);
+        dorsalFin.rotation.z = 0.35;
+        dorsalFin.scale.set(1.2, 1, 0.18);
+        group.add(dorsalFin);
 
-            const bellyGeo = new THREE.SphereGeometry(0.41, 24, 18);
-            bellyGeo.scale(1.58, 0.44, 0.52);
-            const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0.02, -0.09, 0);
-            group.add(belly);
+        // Đôi vây ngực hai bên
+        [1, -1].forEach(side => {
+            const pecFin = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.32, 4), finMat);
+            pecFin.position.set(0.16 * sx, -0.14 * sy, side * 0.44 * sz);
+            pecFin.rotation.z = 0.85;
+            pecFin.rotation.x = side * 0.55;
+            pecFin.scale.set(0.8, 1, 0.15);
+            group.add(pecFin);
+        });
 
-            const headGeo = new THREE.SphereGeometry(0.32, 22, 16);
-            headGeo.scale(1.18, 0.48, species.id === 'ca_tra_dau' ? 0.86 : 0.72);
-            const head = new THREE.Mesh(headGeo, bodyMat);
-            head.position.set(0.48, -0.02, 0);
-            group.add(head);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.14, 0.36, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(0.08, 0.30, 0);
-            dorsal.rotation.z = -0.35;
-            group.add(dorsal);
-
-            const analGeo = new THREE.BoxGeometry(0.48, 0.11, 0.02);
-            const analFin = new THREE.Mesh(analGeo, finMat);
-            analFin.position.set(-0.24, -0.22, 0);
-            analFin.rotation.z = 0.25;
-            group.add(analFin);
-
-        } else if (species.shape === 'knifefish') {
-            // Cá Thát Lát: Thân dẹt mỏng như lưỡi dao, vây hậu môn dài chạy dọc bụng
-            bodyLength = 1.25;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
-            bodyGeo.scale(1.55, 0.62, 0.24);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const bellyFinGeo = new THREE.BoxGeometry(0.85, 0.15, 0.015);
-            const bellyFin = new THREE.Mesh(bellyFinGeo, finMat);
-            bellyFin.position.set(-0.15, -0.24, 0);
-            bellyFin.rotation.z = 0.16;
-            group.add(bellyFin);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.08, 0.22, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.08, 0.28, 0);
-            dorsal.rotation.z = -0.3;
-            group.add(dorsal);
-
-        } else if (species.shape === 'gourami') {
-            // Cá Sặc Rằn: Thân bầu dục dẹt + sọc rằn ngang đặc trưng
-            bodyLength = 0.96;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
-            bodyGeo.scale(1.22, 0.72, 0.32);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const dorsalGeo = new THREE.BoxGeometry(0.45, 0.14, 0.02);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.06, 0.30, 0);
-            group.add(dorsal);
-
-        } else if (species.shape === 'diamond') {
-            // Cá Mè Vinh: Thân hình thoi cao ánh bạc, vây đuôi hồng
-            bodyLength = 1.04;
-            const bodyGeo = new THREE.SphereGeometry(0.44, 26, 20);
-            bodyGeo.scale(1.24, 0.80, 0.38);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.18, 0.36, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(0.0, 0.38, 0);
-            dorsal.rotation.z = -0.28;
-            group.add(dorsal);
-
-        } else if (species.shape === 'goby') {
-            // Cá Bống Tượng: Thân trụ tròn chắc nịch, đầu to
-            bodyLength = 1.15;
-            const bodyGeo = new THREE.SphereGeometry(0.40, 26, 20);
-            bodyGeo.scale(1.45, 0.56, 0.54);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const bellyGeo = new THREE.SphereGeometry(0.38, 20, 16);
-            bellyGeo.scale(1.36, 0.38, 0.50);
-            const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0, -0.09, 0);
-            group.add(belly);
-
-            const dorsalGeo = new THREE.BoxGeometry(0.55, 0.15, 0.02);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.08, 0.24, 0);
-            group.add(dorsal);
-
-        } else if (species.shape === 'eel') {
-            // Cá Chạch Lấu: Thân dài thuôn như lươn điểm đốm vàng
-            bodyLength = 1.55;
-            const bodyGeo = new THREE.SphereGeometry(0.34, 26, 20);
-            bodyGeo.scale(2.15, 0.42, 0.38);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const dorsalGeo = new THREE.BoxGeometry(0.95, 0.11, 0.02);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.14, 0.16, 0);
-            group.add(dorsal);
-
-        } else if (species.shape === 'long' || species.shape === 'catfish') {
-            // Cá Lóc Đồng, Cá Lóc Bông, Cá Trê Vàng, Cá Lăng Nha: Thân dài thuôn trụ
-            bodyLength = 1.25;
-            const bodyGeo = new THREE.SphereGeometry(0.4, 26, 20);
-            bodyGeo.scale(1.6, 0.5, 0.48);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const bellyGeo = new THREE.SphereGeometry(0.38, 22, 16);
-            bellyGeo.scale(1.48, 0.35, 0.45);
-            const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0, -0.08, 0);
-            group.add(belly);
-
-            const dorsalGeo = new THREE.BoxGeometry(0.65, 0.14, 0.02);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.08, 0.22, 0);
-            group.add(dorsal);
-
-        } else if (species.shape === 'disc') {
-            // Cá Tai Tượng Khổng Lồ: Thân dẹt cao
-            bodyLength = 1.05;
-            const bodyGeo = new THREE.SphereGeometry(0.48, 26, 20);
-            bodyGeo.scale(1.15, 0.92, 0.34);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.22, 0.4, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.05, 0.46, 0);
-            dorsal.rotation.z = -0.35;
-            group.add(dorsal);
-
-        } else if (species.shape === 'giant_carp') {
-            // Cá Hô Khổng Lồ: Thân vạm vỡ, đầu lớn, vảy ánh đồng vàng
-            bodyLength = 1.32;
-            const bodyGeo = new THREE.SphereGeometry(0.46, 28, 22);
-            bodyGeo.scale(1.48, 0.72, 0.56);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const bellyGeo = new THREE.SphereGeometry(0.44, 22, 16);
-            bellyGeo.scale(1.38, 0.46, 0.52);
-            const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0, -0.10, 0);
-            group.add(belly);
-
-            const headGeo = new THREE.SphereGeometry(0.35, 22, 16);
-            headGeo.scale(1.05, 0.68, 0.72);
-            const head = new THREE.Mesh(headGeo, bodyMat);
-            head.position.set(0.42, -0.02, 0);
-            group.add(head);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.24, 0.44, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.02, 0.38, 0);
-            dorsal.rotation.z = -0.3;
-            group.add(dorsal);
-
-        } else if (species.shape === 'tiny_silver') {
-            // Cá Linh Mùa Nước Nổi: Thân mảnh mai ánh bạc
-            bodyLength = 0.92;
-            const bodyGeo = new THREE.SphereGeometry(0.36, 20, 16);
-            bodyGeo.scale(1.42, 0.54, 0.34);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.12, 0.24, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(0, 0.22, 0);
-            dorsal.rotation.z = -0.3;
-            group.add(dorsal);
-
-        } else {
-            // Cá Rô Đồng, Diêu Hồng, Chép Vàng: Dáng cá chuẩn cân đối
-            bodyLength = 1.0;
-            const bodyGeo = new THREE.SphereGeometry(0.42, 26, 20);
-            bodyGeo.scale(1.28, 0.64, 0.46);
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            const bellyGeo = new THREE.SphereGeometry(0.40, 22, 16);
-            bellyGeo.scale(1.20, 0.45, 0.43);
-            const belly = new THREE.Mesh(bellyGeo, bellyMat);
-            belly.position.set(0, -0.07, 0);
-            group.add(belly);
-
-            const dorsalGeo = new THREE.ConeGeometry(0.18, 0.32, 4);
-            const dorsal = new THREE.Mesh(dorsalGeo, finMat);
-            dorsal.position.set(-0.04, 0.30, 0);
-            dorsal.rotation.z = -0.32;
-            group.add(dorsal);
-        }
-
-        // Khớp đuôi (tailPivot) để vẫy đuôi mượt mà dưới nước
+        // Khớp đuôi chuyển động vẫy nhịp nhàng
         const tailPivot = new THREE.Group();
-        tailPivot.position.set(-bodyLength * 0.48, 0, 0);
+        tailPivot.position.set(-0.48 * sx, 0, 0);
 
-        if (species.shape === 'pangasius' || species.shape === 'diamond') {
-            const upperLobeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
-            const upperLobe = new THREE.Mesh(upperLobeGeo, finMat);
-            upperLobe.position.set(-0.18, 0.13, 0);
-            upperLobe.rotation.z = Math.PI * 0.68;
-            upperLobe.scale.set(1, 1, 0.16);
-            tailPivot.add(upperLobe);
+        const tailUpper = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 4), finMat);
+        tailUpper.position.set(-0.14, 0.11, 0);
+        tailUpper.rotation.z = Math.PI / 2 + 0.38;
+        tailUpper.scale.set(1, 1, 0.14);
+        tailPivot.add(tailUpper);
 
-            const lowerLobeGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
-            const lowerLobe = new THREE.Mesh(lowerLobeGeo, finMat);
-            lowerLobe.position.set(-0.18, -0.13, 0);
-            lowerLobe.rotation.z = Math.PI * 0.32;
-            lowerLobe.scale.set(1, 1, 0.16);
-            tailPivot.add(lowerLobe);
-        } else {
-            const tailGeo = new THREE.ConeGeometry(0.26, 0.42, 4);
-            const tailMesh = new THREE.Mesh(tailGeo, finMat);
-            tailMesh.position.set(-0.18, 0, 0);
-            tailMesh.rotation.z = Math.PI / 2;
-            tailMesh.scale.set(1, 1, 0.2);
-            tailPivot.add(tailMesh);
-        }
+        const tailLower = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 4), finMat);
+        tailLower.position.set(-0.14, -0.11, 0);
+        tailLower.rotation.z = Math.PI / 2 - 0.38;
+        tailLower.scale.set(1, 1, 0.14);
+        tailPivot.add(tailLower);
 
         group.add(tailPivot);
         group.userData.tailPivot = tailPivot;
 
-        // Cặp vây ngực hai bên thân
-        const pecGeo = new THREE.ConeGeometry(0.10, 0.26, 4);
-        const pecFins = [];
-        [-1, 1].forEach(side => {
-            const fin = new THREE.Mesh(pecGeo, finMat);
-            fin.position.set(bodyLength * 0.14, -0.10, side * 0.21);
-            fin.rotation.z = 0.55;
-            fin.rotation.x = side * 0.75;
-            fin.scale.set(1, 1, 0.18);
-            group.add(fin);
-            pecFins.push(fin);
-        });
-        group.userData.pectoralFins = pecFins;
-
-        // Tính kích thước thực tế để gắn nắp mang, mắt và râu chính xác cho mọi loài cá
-        const refBodyBox = new THREE.Box3().setFromObject(group.children[0] || group);
-        const refBodySize = new THREE.Vector3();
-        refBodyBox.getSize(refBodySize);
-        const lenScale = refBodySize.x > 0.01 ? refBodySize.x : 1.0;
-        const heightScale = refBodySize.y > 0.01 ? refBodySize.y : 0.45;
-        const widthScale = refBodySize.z > 0.01 ? refBodySize.z : 0.35;
-
-        // Đường nắp mang cá (Operculum) tạo chiều sâu giải phẫu chân thực
-        const gillGeo = new THREE.TorusGeometry(heightScale * 0.28, 0.011, 6, 14, Math.PI * 0.85);
-        [-1, 1].forEach(side => {
-            const gill = new THREE.Mesh(gillGeo, finMat);
-            gill.position.set(lenScale * 0.21, 0, side * widthScale * 0.44);
-            gill.rotation.y = side * 0.28;
-            gill.rotation.z = -Math.PI * 0.45;
-            group.add(gill);
-        });
-
-        // Đôi mắt thật có mống mắt ánh kim & thủy tinh thể bóng bẩy
-        const irisGeo = new THREE.SphereGeometry(0.072, 14, 14);
-        const irisMat = new THREE.MeshStandardMaterial({
-            color: 0xe2e8f0,
-            roughness: 0.15,
-            metalness: 0.4
-        });
-        const pupilGeo = new THREE.SphereGeometry(0.044, 12, 12);
-        const pupilMat = new THREE.MeshPhysicalMaterial({
-            color: 0x050811,
-            roughness: 0.05,
-            clearcoat: 1.0
-        });
-
-        [-1, 1].forEach(side => {
-            const eye = new THREE.Mesh(irisGeo, irisMat);
-            eye.position.set(lenScale * 0.34, heightScale * 0.14, side * widthScale * 0.36);
-            const pupil = new THREE.Mesh(pupilGeo, pupilMat);
-            pupil.position.set(0.036, 0, side * 0.036);
+        // Đôi mắt 3D phản quang
+        const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.15 });
+        const pupilMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1 });
+        [1, -1].forEach(side => {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), eyeWhiteMat);
+            eye.position.set(0.36 * sx, 0.12 * sy, side * 0.36 * sz);
+            const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), pupilMat);
+            pupil.position.set(0.025, 0, side * 0.032);
             eye.add(pupil);
             group.add(eye);
         });
 
-        // Râu đặc trưng cho các loài cá da trơn (Cá Trê Vàng, Cá Lăng Nha, Cá Tra, Cá Bông Lau, Cá Tra Dầu)
-        if (species.shape === 'catfish' || species.shape === 'pangasius') {
-            const whiskerLen = species.shape === 'catfish' ? 0.38 : 0.26;
-            const whiskerGeo = new THREE.CylinderGeometry(0.012, 0.004, whiskerLen, 6);
-            [-1, 1].forEach(side => {
-                const whisker = new THREE.Mesh(whiskerGeo, finMat);
-                whisker.position.set(lenScale * 0.44, -heightScale * 0.06, side * widthScale * 0.25);
-                whisker.rotation.z = 0.85;
-                whisker.rotation.x = side * 0.45;
+        // Râu cá (cho cá tra, cá trê, cá lăng, cá chép, cá hô)
+        if (species.whiskers) {
+            const whiskerMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+            [1, -1].forEach(side => {
+                const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.002, 0.28, 6), whiskerMat);
+                whisker.position.set(0.48 * sx, -0.06 * sy, side * 0.22 * sz);
+                whisker.rotation.z = 0.65;
+                whisker.rotation.x = side * 0.55;
                 group.add(whisker);
             });
         }
 
-        // Điều chỉnh tỷ lệ kích thước theo cả giống cá lẫn cân nặng thực tế của từng con
-        const dynamicWeightScale = 0.84 + Math.max(0, Math.min(1, weightRatio)) * 0.34;
-        group.scale.setScalar(species.scale * dynamicWeightScale);
+        // Hào quang vàng cho Cá Hô Huyền Thoại
+        if (species.id === 'ca_ho') {
+            const aura = new THREE.PointLight(0xfbbf24, 0.85, 2.5);
+            aura.position.set(0, 0.2, 0);
+            group.add(aura);
+        }
+
+        const baseScale = (species.sizeScale || 1.0) * (0.85 + weightRatio * 0.35);
+        group.scale.set(baseScale, baseScale, baseScale);
         return group;
     }
 
     // ============================================================================
-    // 3. QUẢN LÝ TRẠNG THÁI GAME, TIỀN XU & NÂNG CẤP (LOCAL STORAGE)
+    // 3. DỮ LIỆU CỬA HÀNG NGƯ CỤ MỞ RỘNG (40 TRANG BỊ - 4 TAB) & TRẠNG THÁI GAME
     // ============================================================================
-    const UPGRADE_CONFIG = {
-        rod: {
-            id: 'rod',
-            name: 'Cần Câu Tre / Carbon',
-            icon: '🎣',
-            desc: 'Tăng tầm quăng xa và giảm tốc độ căng dây khi dòng cá lớn.',
-            maxLevel: 5,
-            baseCost: 80,
-            costMult: 1.85
-        },
-        line: {
-            id: 'line',
-            name: 'Dây Cước Siêu Bền',
-            icon: '🧵',
-            desc: 'Tăng sức chịu tải của dây cước, giúp dễ dàng khuất phục cá 6kg - 15kg.',
-            maxLevel: 5,
-            baseCost: 70,
-            costMult: 1.8
-        },
-        bait: {
-            id: 'bait',
-            name: 'Mồi Thơm Đặc Chế',
-            icon: '🪱',
-            desc: 'Cá cắn câu nhanh hơn và tăng tỷ lệ thu hút cá quý hiếm, cá tra khổng lồ.',
-            maxLevel: 5,
-            baseCost: 90,
-            costMult: 1.9
-        }
+    const SHOP_CATALOG = {
+        rod: [
+            { level: 1, name: 'Cần Trúc Bờ Ao', cost: 0, distanceBonus: 0, perfectWidth: 17, pullBonus: 1.00, tensionDamp: 1.00, color: 0x854d0e, tipGlow: 0x000000, metalness: 0.1, desc: 'Cần trúc quê mộc mạc, thích hợp câu cá nhỏ ven bờ.' },
+            { level: 2, name: 'Cần Trúc Già Hun Khói', cost: 150, distanceBonus: 1.5, perfectWidth: 19, pullBonus: 1.12, tensionDamp: 1.06, color: 0x713f12, tipGlow: 0x000000, metalness: 0.15, desc: 'Thân trúc hun khói dẻo dai, tăng tầm quăng và lực ghì.' },
+            { level: 3, name: 'Cần Sợi Thủy Tinh Xanh', cost: 400, distanceBonus: 3.0, perfectWidth: 21, pullBonus: 1.24, tensionDamp: 1.12, color: 0x0284c7, tipGlow: 0x000000, metalness: 0.25, desc: 'Sợi thủy tinh đàn hồi tốt, dễ canh vùng quăng Hoàn Hảo.' },
+            { level: 4, name: 'Cần Carbon Phổ Thông', cost: 900, distanceBonus: 4.5, perfectWidth: 23, pullBonus: 1.38, tensionDamp: 1.20, color: 0x1e293b, tipGlow: 0x000000, metalness: 0.45, desc: 'Nhẹ và nảy, kéo cá tầm trung nhanh gọn.' },
+            { level: 5, name: 'Cần Lure Sông Hậu Pro', cost: 1800, distanceBonus: 6.0, perfectWidth: 25, pullBonus: 1.52, tensionDamp: 1.28, color: 0x0f766e, tipGlow: 0x14b8a6, metalness: 0.55, desc: 'Thiết kế chuyên đánh luồng sông sâu, khoen chống xoắn.' },
+            { level: 6, name: 'Cần Carbon Xoắn Kép X-Cross', cost: 3500, distanceBonus: 7.5, perfectWidth: 27, pullBonus: 1.68, tensionDamp: 1.36, color: 0x312e81, tipGlow: 0x6366f1, metalness: 0.65, desc: 'Công nghệ đan sợi X-Cross chịu lực uốn cực đại.' },
+            { level: 7, name: 'Cần Săn Hàng Khủng Mekong', cost: 6500, distanceBonus: 9.0, perfectWidth: 29, pullBonus: 1.85, tensionDamp: 1.46, color: 0x991b1b, tipGlow: 0xf43f5e, metalness: 0.70, desc: 'Chuyên trị cá tra, cá bông lau và thủy quái đáy sông.' },
+            { level: 8, name: 'Cần Titan Chống Gãy Siêu Nhẹ', cost: 12000, distanceBonus: 10.5, perfectWidth: 31, pullBonus: 2.05, tensionDamp: 1.58, color: 0x94a3b8, tipGlow: 0x38bdf8, metalness: 0.88, desc: 'Hợp kim Titan giảm chấn động khi cá vùng vẫy dữ dội.' },
+            { level: 9, name: 'Cần Hoàng Kim Cửu Long', cost: 22000, distanceBonus: 12.0, perfectWidth: 34, pullBonus: 2.28, tensionDamp: 1.72, color: 0xd97706, tipGlow: 0xfacc15, metalness: 0.92, desc: 'Thân mạ vàng ròng phát sáng, tốc độ thu cá vượt trội.' },
+            { level: 10, name: 'Thần Cần Trấn Thủy Quái', cost: 40000, distanceBonus: 14.0, perfectWidth: 38, pullBonus: 2.55, tensionDamp: 1.90, color: 0xf59e0b, tipGlow: 0xfef08a, metalness: 0.96, desc: 'Bảo vật tối thượng của ngư phủ Cửu Long, khuất phục mọi thủy quái!' }
+        ],
+        line: [
+            { level: 1, name: 'Dây Cước Trắng 0.20mm', cost: 0, maxLoadKg: 2.5, tensionResist: 1.00, color: 0xf8fafc, thickness: 0.008, desc: 'Chịu tải 2.5 kg. Phù hợp câu cá linh, cá rô, cá sặc.' },
+            { level: 2, name: 'Dây Nylon Dẻo Dai 0.28mm', cost: 120, maxLoadKg: 5.0, tensionResist: 1.18, color: 0xe0f2fe, thickness: 0.011, desc: 'Chịu tải 5.0 kg. Co giãn tốt, hạn chế đứt đột ngột.' },
+            { level: 3, name: 'Dây Cước Nhật Chống Xoắn', cost: 350, maxLoadKg: 8.5, tensionResist: 1.38, color: 0xbae6fd, thickness: 0.013, desc: 'Chịu tải 8.5 kg. Đủ sức dòng Cá Tra Sông Hậu 6-8kg.' },
+            { level: 4, name: 'Dây Dù PE 4 Lõi Xanh Rêu', cost: 800, maxLoadKg: 13.0, tensionResist: 1.60, color: 0x4ade80, thickness: 0.015, desc: 'Chịu tải 13 kg. Sợi bện 4 lõi bền bỉ chống mài mòn.' },
+            { level: 5, name: 'Dây Fluorocarbon Tàng Hình', cost: 1600, maxLoadKg: 18.0, tensionResist: 1.85, color: 0xa5f3fc, thickness: 0.016, desc: 'Chịu tải 18 kg. Khúc xạ ánh sáng như nước, cá khó phát hiện.' },
+            { level: 6, name: 'Dây Dù PE 8 Lõi Siêu Mịn', cost: 3200, maxLoadKg: 24.0, tensionResist: 2.15, color: 0x2dd4bf, thickness: 0.018, desc: 'Chịu tải 24 kg. Bện tròn siêu mượt, hãm lực căng cực êm.' },
+            { level: 7, name: 'Dây Cáp Lụa Săn Cá Tra', cost: 6000, maxLoadKg: 32.0, tensionResist: 2.48, color: 0xc084fc, thickness: 0.020, desc: 'Chịu tải 32 kg. Chuyên trị Cá Tra Dầu khổng lồ.' },
+            { level: 8, name: 'Dây Sợi Kevlar Chống Đứt', cost: 11000, maxLoadKg: 42.0, tensionResist: 2.85, color: 0xfacc15, thickness: 0.022, desc: 'Chịu tải 42 kg. Sợi tổng hợp siêu bền chống mọi cú giật.' },
+            { level: 9, name: 'Dây Nano Titan Sông Sâu', cost: 20000, maxLoadKg: 55.0, tensionResist: 3.30, color: 0x38bdf8, thickness: 0.024, desc: 'Chịu tải 55 kg. Lõi hợp kim Nano chịu lực kéo phi thường.' },
+            { level: 10, name: 'Dây Siêu Dẫn Bất Hoại', cost: 36000, maxLoadKg: 75.0, tensionResist: 3.85, color: 0xfbbf24, thickness: 0.026, desc: 'Chịu tải 75 kg. Huyền thoại bất khả chiến bại trước Cá Hô 35kg!' }
+        ],
+        bait: [
+            { level: 1, name: 'Cám Gạo Rang Thơm', cost: 0, biteSpeed: 1.00, rareMult: 1.0, weightBonus: 1.0, rewardBonus: 1.0, targetIds: ['ca_linh', 'sac_ran', 'ro_dong'], desc: 'Tốc độ cắn 1.0x • Thu hút cá linh, cá sặc rằn, cá rô đồng.' },
+            { level: 2, name: 'Trùn Đất Đỏ Tươi', cost: 100, biteSpeed: 1.20, rareMult: 1.15, weightBonus: 1.03, rewardBonus: 1.0, targetIds: ['ro_dong', 'tre_vang', 'sac_ran'], desc: 'Tốc độ cắn 1.2x • Mồi tự nhiên dụ cá rô, cá trê vàng, cá sặc.' },
+            { level: 3, name: 'Dế Cơm & Cào Cào', cost: 280, biteSpeed: 1.35, rareMult: 1.30, weightBonus: 1.05, rewardBonus: 1.05, targetIds: ['loc_dong', 'tre_vang', 'ro_dong'], desc: 'Tốc độ cắn 1.35x • Chuyên dụ cá lóc đồng, cá trê vàng.' },
+            { level: 4, name: 'Tép Bạc Sông Tươi', cost: 600, biteSpeed: 1.50, rareMult: 1.50, weightBonus: 1.08, rewardBonus: 1.08, targetIds: ['dieu_hong', 'lang_nha', 'bong_tuong'], desc: 'Tốc độ cắn 1.5x • Thu hút cá diêu hồng, cá lăng nha, bống tượng.' },
+            { level: 5, name: 'Cám Trộn Khoai Lang Ủ', cost: 1200, biteSpeed: 1.65, rareMult: 1.75, weightBonus: 1.10, rewardBonus: 1.10, targetIds: ['chep_vang', 'me_vinh', 'that_lat'], desc: 'Tốc độ cắn 1.65x • Bài mồi thơm lừng chuyên trị cá chép vàng, mè vinh.' },
+            { level: 6, name: 'Chuối Chín & Trái Bình Bát', cost: 2400, biteSpeed: 1.80, rareMult: 2.10, weightBonus: 1.12, rewardBonus: 1.15, targetIds: ['ca_tra', 'bong_lau'], desc: 'Tốc độ cắn 1.8x • Đặc sản dụ Cá Tra Sông Hậu (6-8kg) & Cá Bông Lau.' },
+            { level: 7, name: 'Nhái Hơi Nhảy Mặt Nước', cost: 4500, biteSpeed: 1.95, rareMult: 2.45, weightBonus: 1.15, rewardBonus: 1.18, targetIds: ['loc_bong', 'tai_tuong', 'loc_dong'], desc: 'Tốc độ cắn 1.95x • Chuyên săn Cá Lóc Bông & Cá Tai Tượng Khổng Lồ.' },
+            { level: 8, name: 'Trùn Huyết Đậm Đặc', cost: 8000, biteSpeed: 2.20, rareMult: 2.80, weightBonus: 1.18, rewardBonus: 1.22, targetIds: ['chach_lau', 'lang_nha', 'bong_lau'], desc: 'Tốc độ cắn 2.2x • Cá cắn câu siêu nhanh, hấp dẫn cá chạch lấu, cá lăng.' },
+            { level: 9, name: 'Mồi Ngũ Cốc Lên Men Bí Truyền', cost: 14000, biteSpeed: 2.40, rareMult: 3.20, weightBonus: 1.25, rewardBonus: 1.25, targetIds: ['chep_vang', 'ca_tra', 'ca_ho'], desc: 'Tốc độ cắn 2.4x • Tăng +25% cân nặng cá câu được!' },
+            { level: 10, name: 'Thính Dụ Đàn Cá Sông Lớn', cost: 22000, biteSpeed: 2.60, rareMult: 3.80, weightBonus: 1.28, rewardBonus: 1.30, targetIds: ['bong_lau', 'tai_tuong', 'ca_tra_dau'], desc: 'Tốc độ cắn 2.6x • Tăng mạnh tỉ lệ xuất hiện cá quý hiếm & khủng.' },
+            { level: 11, name: 'Mồi Thịt Ốc Bươu Vàng Xay', cost: 32000, biteSpeed: 2.80, rareMult: 4.40, weightBonus: 1.32, rewardBonus: 1.35, targetIds: ['ca_tra_dau', 'ca_tra', 'bong_lau'], desc: 'Tốc độ cắn 2.8x • Mồi khoái khẩu chuyên dụ Cá Tra Dầu 28kg.' },
+            { level: 12, name: 'Mồi Vàng Hoàng Gia Cửu Long', cost: 48000, biteSpeed: 3.20, rareMult: 5.50, weightBonus: 1.38, rewardBonus: 1.40, targetIds: ['ca_ho', 'ca_tra_dau'], desc: 'Tốc độ 3.2x • Tối đa tỉ lệ Cá Hô Khổng Lồ 35kg & +40% thưởng Xu!' }
+        ],
+        reel: [
+            { level: 1, name: 'Máy Câu Nhựa Cơ Bản', cost: 0, reelSpeedMult: 1.00, tensionBrake: 1.00, coinMult: 1.00, hasSonar: false, desc: 'Máy quay tay tiêu chuẩn, hoạt động ổn định.' },
+            { level: 2, name: 'Máy Câu Nhôm Bi Đũa', cost: 250, reelSpeedMult: 1.15, tensionBrake: 1.05, coinMult: 1.00, hasSonar: false, desc: 'Bạc đạn bi đũa giúp tăng +15% tốc độ thu dây.' },
+            { level: 3, name: 'Máy Đứng Shimano Cơ Bản', cost: 700, reelSpeedMult: 1.20, tensionBrake: 1.15, coinMult: 1.00, hasSonar: false, desc: 'Hệ thống hãm cước mượt mà, giảm +15% độ căng dây.' },
+            { level: 4, name: 'Phao Dò Cá Phát Quang Sonar', cost: 1500, reelSpeedMult: 1.25, tensionBrake: 1.20, coinMult: 1.05, hasSonar: true, desc: 'Tích hợp Sonar dò cá: Hiện bóng & ước lượng cỡ cá ngay khi cá lại gần phao!' },
+            { level: 5, name: 'Máy Câu Trợ Lực Hai Tốc Độ', cost: 3500, reelSpeedMult: 1.35, tensionBrake: 1.28, coinMult: 1.10, hasSonar: true, desc: 'Hộp số hai tốc độ tăng +35% lực kéo cá nặng vào bờ.' },
+            { level: 6, name: 'Giỏ Đựng Cá Rộng Thông Minh', cost: 7500, reelSpeedMult: 1.42, tensionBrake: 1.35, coinMult: 1.25, hasSonar: true, desc: 'Giữ cá tươi sống khỏe mạnh, tăng +25% giá bán mọi loài cá!' },
+            { level: 7, name: 'Máy Câu Điện Tử Chống Tuôn', cost: 15000, reelSpeedMult: 1.55, tensionBrake: 1.55, coinMult: 1.32, hasSonar: true, desc: 'Chip cảm biến tự động hãm lực căng cực đại +35%.' },
+            { level: 8, name: 'Bộ Trang Bị Vua Sông Nước', cost: 30000, reelSpeedMult: 1.75, tensionBrake: 1.75, coinMult: 1.50, hasSonar: true, desc: 'Đỉnh cao công nghệ ngư nghiệp: +50% Xu nhận được & tốc độ kéo cực đại!' }
+        ]
+    };
+
+    const SHOP_TAB_META = {
+        rod: { label: 'Cần Câu', icon: '🎣' },
+        line: { label: 'Dây Câu', icon: '🧵' },
+        bait: { label: 'Mồi & Thính', icon: '🪱' },
+        reel: { label: 'Máy & Phụ Kiện', icon: '⚙️' }
     };
 
     class GameState {
         constructor() {
             this.coins = 100;
             this.totalCaught = 0;
-            this.upgrades = {
-                rod: 1,
-                line: 1,
-                bait: 1
+            // Lưu cấp đang trang bị và danh sách các cấp đã mở khóa của từng loại
+            this.equipped = { rod: 1, line: 1, bait: 1, reel: 1 };
+            this.unlocked = {
+                rod: [1],
+                line: [1],
+                bait: [1],
+                reel: [1]
             };
             this.caughtStats = {}; // { speciesId: { count: 0, maxWeight: 0 } }
             FISH_SPECIES.forEach(s => {
@@ -1616,16 +1062,32 @@
 
         load() {
             try {
-                const raw = localStorage.getItem('can_thu_song_que_3d_v3') || localStorage.getItem('can_thu_song_que_3d_v2');
+                const raw = localStorage.getItem('can_thu_song_que_3d_v4') || localStorage.getItem('can_thu_song_que_3d_v3');
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (typeof data.coins === 'number') this.coins = data.coins;
                 if (typeof data.totalCaught === 'number') this.totalCaught = data.totalCaught;
-                if (data.upgrades) {
-                    this.upgrades.rod = Math.min(5, Math.max(1, data.upgrades.rod || 1));
-                    this.upgrades.line = Math.min(5, Math.max(1, data.upgrades.line || 1));
-                    this.upgrades.bait = Math.min(5, Math.max(1, data.upgrades.bait || 1));
+
+                // Tương thích cả dữ liệu phiên bản cũ
+                if (data.equipped && data.unlocked) {
+                    ['rod', 'line', 'bait', 'reel'].forEach(cat => {
+                        const maxLvl = SHOP_CATALOG[cat].length;
+                        if (Array.isArray(data.unlocked[cat])) {
+                            const validList = data.unlocked[cat].filter(l => l >= 1 && l <= maxLvl);
+                            if (!validList.includes(1)) validList.push(1);
+                            this.unlocked[cat] = Array.from(new Set(validList)).sort((a, b) => a - b);
+                        }
+                        const eq = data.equipped[cat] || 1;
+                        this.equipped[cat] = this.unlocked[cat].includes(eq) ? eq : 1;
+                    });
+                } else if (data.upgrades) {
+                    ['rod', 'line', 'bait'].forEach(cat => {
+                        const oldLvl = Math.min(5, Math.max(1, data.upgrades[cat] || 1));
+                        this.equipped[cat] = oldLvl;
+                        this.unlocked[cat] = Array.from({ length: oldLvl }, (_, i) => i + 1);
+                    });
                 }
+
                 if (data.caughtStats) {
                     FISH_SPECIES.forEach(s => {
                         if (data.caughtStats[s.id]) {
@@ -1643,40 +1105,66 @@
 
         save() {
             try {
-                localStorage.setItem('can_thu_song_que_3d_v3', JSON.stringify({
+                localStorage.setItem('can_thu_song_que_3d_v4', JSON.stringify({
                     coins: this.coins,
                     totalCaught: this.totalCaught,
-                    upgrades: this.upgrades,
+                    equipped: this.equipped,
+                    unlocked: this.unlocked,
                     caughtStats: this.caughtStats
                 }));
             } catch (e) {}
         }
 
-        getUpgradeCost(type) {
-            const cfg = UPGRADE_CONFIG[type];
-            const lvl = this.upgrades[type];
-            if (lvl >= cfg.maxLevel) return null;
-            return Math.round(cfg.baseCost * Math.pow(cfg.costMult, lvl - 1));
+        getItem(cat, level = this.equipped[cat]) {
+            const list = SHOP_CATALOG[cat];
+            return list.find(item => item.level === level) || list[0];
         }
 
-        buyUpgrade(type) {
-            const cost = this.getUpgradeCost(type);
-            if (cost === null || this.coins < cost) return false;
-            this.coins -= cost;
-            this.upgrades[type] += 1;
+        isUnlocked(cat, level) {
+            return this.unlocked[cat].includes(level);
+        }
+
+        isEquipped(cat, level) {
+            return this.equipped[cat] === level;
+        }
+
+        buyOrEquip(cat, level) {
+            const item = this.getItem(cat, level);
+            if (!item) return { ok: false, reason: 'Không tìm thấy trang bị!' };
+
+            if (this.isUnlocked(cat, level)) {
+                this.equipped[cat] = level;
+                this.save();
+                return { ok: true, action: 'equipped', item };
+            }
+
+            if (this.coins < item.cost) {
+                return { ok: false, reason: `Cần ${item.cost.toLocaleString('vi-VN')} Xu để mở khóa!` };
+            }
+
+            this.coins -= item.cost;
+            this.unlocked[cat].push(level);
+            this.unlocked[cat].sort((a, b) => a - b);
+            this.equipped[cat] = level;
             this.save();
-            return true;
+            return { ok: true, action: 'bought', item };
         }
 
         /**
-         * Chọn ngẫu nhiên loài cá & cân nặng dựa trên cấp độ mồi + cú quăng hoàn hảo
+         * Chọn ngẫu nhiên loài cá & cân nặng dựa trên Mồi đang dùng + cú quăng hoàn hảo
          */
         rollFishCatch(isPerfectCast = false) {
-            const baitBonus = (this.upgrades.bait - 1) * 0.28 + (isPerfectCast ? 0.35 : 0);
+            const bait = this.getItem('bait');
+            const reel = this.getItem('reel');
+            const rareBoost = bait.rareMult * (isPerfectCast ? 1.25 : 1.0);
+
             const weightedPool = FISH_SPECIES.map(sp => {
                 let w = sp.spawnWeight;
                 if (sp.rarity !== 'Phổ biến') {
-                    w *= (1 + baitBonus);
+                    w *= rareBoost;
+                }
+                if (bait.targetIds && bait.targetIds.includes(sp.id)) {
+                    w *= 1.85;
                 }
                 return { species: sp, weight: w };
             });
@@ -1705,11 +1193,18 @@
                 }
             } else {
                 const span = chosen.maxWeight - chosen.minWeight;
-                fishWeight = Number((chosen.minWeight + Math.random() * span).toFixed(2));
+                const rawWeight = (chosen.minWeight + Math.random() * span) * (bait.weightBonus || 1.0);
+                fishWeight = Number(Math.min(chosen.maxWeight * 1.15, rawWeight).toFixed(2));
             }
 
             const weightFactor = 0.85 + ((fishWeight - chosen.minWeight) / Math.max(0.05, chosen.maxWeight - chosen.minWeight)) * 0.45;
-            const reward = Math.round(chosen.baseReward * weightFactor * (isPerfectCast ? 1.2 : 1.0));
+            const reward = Math.round(
+                chosen.baseReward *
+                weightFactor *
+                (isPerfectCast ? 1.2 : 1.0) *
+                (bait.rewardBonus || 1.0) *
+                (reel.coinMult || 1.0)
+            );
 
             return {
                 species: chosen,
@@ -1779,13 +1274,17 @@
             this.ripples = [];
             this.splashes = [];
             this.hookedFishMesh = null;
+            this.sonarShadowMesh = null;
 
             // Cần câu, dây cước và phao
             this.rodPivot = new THREE.Group();
             this.rodTipWorld = new THREE.Vector3(1.1, 2.8, 5.5);
             this.bobber = null;
             this.bobberLight = null;
+            this.sonarRing = null;
             this.fishingLine = null;
+            this.subLine = null;
+            this.defaultLineColor = 0xf8fafc;
             this.bobberPos = new THREE.Vector3(0, 0, -5);
             this.bobberVisible = false;
             this.rodBend = 0;
@@ -2157,10 +1656,10 @@
             // Thân cần câu sợi carbon uốn cong động (4 đốt) + Khoen dẫn cước
             this.rodSegments = [];
             const segLengths = [1.0, 0.95, 0.85, 0.75];
-            const rodMat = new THREE.MeshPhysicalMaterial({
-                color: 0x1e293b,
+            this.rodMat = new THREE.MeshPhysicalMaterial({
+                color: 0x854d0e,
                 roughness: 0.25,
-                metalness: 0.4,
+                metalness: 0.2,
                 clearcoat: 0.8
             });
             const guideMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 });
@@ -2179,7 +1678,7 @@
                 const rTop = 0.028 - idx * 0.0055;
                 const segMesh = new THREE.Mesh(
                     new THREE.CylinderGeometry(rTop, rBottom, len, 10),
-                    rodMat
+                    this.rodMat
                 );
                 segMesh.position.y = len / 2;
                 segMesh.castShadow = true;
@@ -2195,12 +1694,19 @@
                 parentObj = joint;
             });
 
-            // Điểm đầu ngọn cần
+            // Điểm đầu ngọn cần + Hạt phát sáng ngọn cần cho cần cao cấp
             this.rodTipNode = new THREE.Object3D();
             this.rodTipNode.position.set(0, segLengths[segLengths.length - 1], 0);
             parentObj.add(this.rodTipNode);
 
-            // Phao câu cá (đỏ trắng nổi bật + đèn phát sáng ban đêm)
+            this.rodTipGlowMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.028, 10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+            );
+            this.rodTipGlowMesh.visible = false;
+            this.rodTipNode.add(this.rodTipGlowMesh);
+
+            // Phao câu cá (đỏ trắng nổi bật + đèn phát sáng ban đêm + vòng Sonar)
             this.bobber = new THREE.Group();
             const topBulb = new THREE.Mesh(
                 new THREE.SphereGeometry(0.125, 14, 14),
@@ -2229,6 +1735,17 @@
             antenna.position.y = 0.24;
             this.bobber.add(antenna);
 
+            // Vòng quét Sonar quanh phao (hiện khi trang bị Phao Dò Cá Sonar cấp 4+)
+            const sonarGeo = new THREE.RingGeometry(0.32, 0.38, 28);
+            sonarGeo.rotateX(-Math.PI / 2);
+            this.sonarRing = new THREE.Mesh(
+                sonarGeo,
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+            );
+            this.sonarRing.position.y = 0.03;
+            this.sonarRing.visible = false;
+            this.bobber.add(this.sonarRing);
+
             this.bobberLight = new THREE.PointLight(0xfef08a, 0, 5.5);
             this.bobberLight.position.set(0, 0.35, 0);
             this.bobber.add(this.bobberLight);
@@ -2236,7 +1753,7 @@
             this.bobber.visible = false;
             this.scene.add(this.bobber);
 
-            // Dây cước nối từ ngọn cần tới phao
+            // Dây cước chính nối từ ngọn cần tới phao
             const lineGeo = new THREE.BufferGeometry().setFromPoints([
                 new THREE.Vector3(0, 0, 0),
                 new THREE.Vector3(0, 0, 0)
@@ -2244,24 +1761,85 @@
             const lineMat = new THREE.LineBasicMaterial({
                 color: 0xf8fafc,
                 transparent: true,
-                opacity: 0.78
+                opacity: 0.85
             });
             this.fishingLine = new THREE.Line(lineGeo, lineMat);
             this.fishingLine.visible = false;
             this.scene.add(this.fishingLine);
+
+            // Dây thẻo dưới nước nối từ phao xuống miệng cá khi đang dòng cá
+            const subLineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, 0, 0)
+            ]);
+            const subLineMat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.9
+            });
+            this.subLine = new THREE.Line(subLineGeo, subLineMat);
+            this.subLine.visible = false;
+            this.scene.add(this.subLine);
+        }
+
+        /**
+         * Cập nhật ngoại hình 3D của Cần Câu, Dây Cước và Phao Sonar theo trang bị đang mặc
+         */
+        applyGearVisuals(rodItem, lineItem, reelItem) {
+            if (this.rodMat && rodItem) {
+                this.rodMat.color.setHex(rodItem.color);
+                this.rodMat.metalness = rodItem.metalness || 0.25;
+                if (this.rodTipGlowMesh) {
+                    if (rodItem.tipGlow) {
+                        this.rodTipGlowMesh.visible = true;
+                        this.rodTipGlowMesh.material.color.setHex(rodItem.tipGlow);
+                    } else {
+                        this.rodTipGlowMesh.visible = false;
+                    }
+                }
+            }
+            if (this.fishingLine && lineItem) {
+                this.defaultLineColor = lineItem.color;
+                this.fishingLine.material.color.setHex(lineItem.color);
+            }
+            if (this.sonarRing && reelItem) {
+                this.sonarRing.visible = Boolean(reelItem.hasSonar);
+            }
+        }
+
+        /**
+         * Hiển thị bóng cá Sonar bơi lượn quanh phao trước khi cắn câu (nếu có Phao Sonar)
+         */
+        showSonarShadow(catchResult) {
+            this.clearSonarShadow();
+            if (!catchResult) return;
+            const { species, weight } = catchResult;
+            const span = Math.max(0.05, species.maxWeight - species.minWeight);
+            const weightRatio = Math.max(0, Math.min(1, (weight - species.minWeight) / span));
+            this.sonarShadowMesh = createFishMesh(species, weightRatio);
+            this.sonarShadowMesh.scale.multiplyScalar(0.65);
+            this.scene.add(this.sonarShadowMesh);
+        }
+
+        clearSonarShadow() {
+            if (this.sonarShadowMesh) {
+                this.scene.remove(this.sonarShadowMesh);
+                this.sonarShadowMesh = null;
+            }
         }
 
         /**
          * Hiển thị bóng cá 3D thật vùng vẫy ngay dưới làn nước khi người chơi đang kéo cá
          */
         setHookedFish(catchResult) {
+            this.clearSonarShadow();
             this.clearHookedFish();
             if (!catchResult) return;
             const { species, weight } = catchResult;
             const span = Math.max(0.05, species.maxWeight - species.minWeight);
             const weightRatio = Math.max(0, Math.min(1, (weight - species.minWeight) / span));
             this.hookedFishMesh = createFishMesh(species, weightRatio);
-            this.hookedFishMesh.scale.multiplyScalar(0.72);
+            this.hookedFishMesh.scale.multiplyScalar(0.74);
             this.hookedFishMesh.visible = true;
             this.scene.add(this.hookedFishMesh);
         }
@@ -2270,6 +1848,9 @@
             if (this.hookedFishMesh) {
                 this.scene.remove(this.hookedFishMesh);
                 this.hookedFishMesh = null;
+            }
+            if (this.subLine) {
+                this.subLine.visible = false;
             }
         }
 
@@ -2369,33 +1950,53 @@
                 palm.group.rotation.x = Math.cos(elapsed * 1.1 + palm.phase) * 0.04;
             }
 
-            // 2.5. Bè lục bình trôi lững lờ theo dòng nước
+            // 3. Bè lục bình trôi sông & đàn cá bơi lội
             for (const h of this.hyacinths) {
                 h.mesh.position.x += h.speed * dt;
-                if (h.mesh.position.x > 18) h.mesh.position.x = -18;
-                h.mesh.position.y = 0.02 + Math.sin(elapsed * 2.2 + h.phase) * 0.025;
-                h.mesh.rotation.y += dt * 0.08;
-            }
-
-            // 3. Đàn cá bơi dưới sông & vẫy đuôi
-            for (const item of this.ambientFishes) {
-                item.mesh.position.x += item.dir * item.speed * dt;
-                if (item.mesh.position.x > 16) {
-                    item.dir = -1;
-                    item.mesh.rotation.y = Math.PI;
-                } else if (item.mesh.position.x < -16) {
-                    item.dir = 1;
-                    item.mesh.rotation.y = 0;
-                }
-                if (item.mesh.userData.tailPivot) {
-                    item.mesh.userData.tailPivot.rotation.y = Math.sin(elapsed * 9 + item.phase) * 0.35;
+                h.mesh.position.y = 0.02 + Math.sin(elapsed * 2.2 + h.phase) * 0.015;
+                if (h.mesh.position.x > 18) {
+                    h.mesh.position.x = -18;
                 }
             }
 
-            // 3.5. Cập nhật cá 3D thật đang vùng vẫy dưới phao khi dòng cá
+            for (const f of this.ambientFishes) {
+                f.mesh.position.x += f.dir * f.speed * dt;
+                f.mesh.position.y += Math.sin(elapsed * 2.0 + f.phase) * 0.04 * dt;
+                if (f.mesh.userData.tailPivot) {
+                    f.mesh.userData.tailPivot.rotation.y = Math.sin(elapsed * 9.0 + f.phase) * 0.32;
+                }
+                if (f.dir === 1 && f.mesh.position.x > 16) {
+                    f.dir = -1;
+                    f.mesh.rotation.y = Math.PI;
+                } else if (f.dir === -1 && f.mesh.position.x < -16) {
+                    f.dir = 1;
+                    f.mesh.rotation.y = 0;
+                }
+            }
+
+            // 3.5. Cập nhật cá 3D thật đang vùng vẫy dưới phao khi dòng cá & bóng Sonar
+            if (this.sonarShadowMesh && this.bobberVisible && !reelState) {
+                const orbitAngle = elapsed * 2.4;
+                const orbitRadius = 1.15 - Math.min(0.65, (elapsed % 3) * 0.2);
+                this.sonarShadowMesh.position.set(
+                    this.bobberPos.x + Math.cos(orbitAngle) * orbitRadius,
+                    -0.38,
+                    this.bobberPos.z + Math.sin(orbitAngle) * orbitRadius
+                );
+                this.sonarShadowMesh.rotation.y = -orbitAngle + Math.PI / 2;
+                if (this.sonarShadowMesh.userData.tailPivot) {
+                    this.sonarShadowMesh.userData.tailPivot.rotation.y = Math.sin(elapsed * 12) * 0.35;
+                }
+            }
+
+            if (this.sonarRing && this.sonarRing.visible && this.bobberVisible) {
+                const pulse = 0.85 + Math.sin(elapsed * 5) * 0.25;
+                this.sonarRing.scale.set(pulse, pulse, 1);
+            }
+
             if (this.hookedFishMesh && reelState) {
-                const { progress, burst } = reelState;
-                const depthY = -0.62 + (progress / 100) * 0.45;
+                const { progress, burst, tension = 20 } = reelState;
+                const depthY = -0.58 + (progress / 100) * 0.44;
                 this.hookedFishMesh.position.set(
                     this.bobberPos.x,
                     depthY,
@@ -2406,6 +2007,29 @@
                 if (this.hookedFishMesh.userData.tailPivot) {
                     this.hookedFishMesh.userData.tailPivot.rotation.y = Math.sin(elapsed * (burst ? 24 : 14)) * 0.45;
                 }
+
+                // Dây thẻo nối từ phao xuống miệng cá
+                if (this.subLine) {
+                    this.subLine.visible = true;
+                    const subPos = this.subLine.geometry.attributes.position;
+                    subPos.setXYZ(0, this.bobberPos.x, this.bobberPos.y - 0.05, this.bobberPos.z);
+                    subPos.setXYZ(1, this.hookedFishMesh.position.x, this.hookedFishMesh.position.y + 0.05, this.hookedFishMesh.position.z + 0.25);
+                    subPos.needsUpdate = true;
+                }
+
+                // Đổi màu dây cước theo mức độ căng tải thực tế
+                if (this.fishingLine) {
+                    if (tension >= 78) {
+                        this.fishingLine.material.color.setHex(0xef4444);
+                    } else if (tension >= 50) {
+                        this.fishingLine.material.color.setHex(0xfacc15);
+                    } else {
+                        this.fishingLine.material.color.setHex(this.defaultLineColor);
+                    }
+                }
+            } else if (this.fishingLine) {
+                this.fishingLine.material.color.setHex(this.defaultLineColor);
+                if (this.subLine) this.subLine.visible = false;
             }
 
             // 4. Độ cong cần câu & cập nhật dây cước nối tới phao
@@ -2423,6 +2047,14 @@
 
                 if (this.fishingLine) {
                     this.fishingLine.visible = true;
+                    const tension = reelState ? (reelState.tension || 0) : 0;
+                    if (tension >= 78) {
+                        this.fishingLine.material.color.setHex(0xf43f5e);
+                    } else if (tension >= 50) {
+                        this.fishingLine.material.color.setHex(0xfbbf24);
+                    } else {
+                        this.fishingLine.material.color.setHex(0xf8fafc);
+                    }
                     const linePos = this.fishingLine.geometry.attributes.position;
                     linePos.setXYZ(0, this.rodTipWorld.x, this.rodTipWorld.y, this.rodTipWorld.z);
                     linePos.setXYZ(1, this.bobberPos.x, this.bobberPos.y + 0.12, this.bobberPos.z);
@@ -2595,6 +2227,7 @@
             this.fishBurstActive = false;
 
             this.toastTimeout = null;
+            this.activeShopTab = 'rod';
             this.timeModes = [
                 { id: 'day', icon: '☀️', label: 'Ban Ngày' },
                 { id: 'sunset', icon: '🌅', label: 'Hoàng Hôn' },
@@ -2602,9 +2235,32 @@
             ];
             this.timeIdx = 0;
 
+            this.syncGearStats();
             this.bindEvents();
             this.updateHUD();
             this.showToast('Chào mừng cần thủ! Nhấn giữ để quăng cần câu cá.');
+        }
+
+        syncGearStats() {
+            const rod = this.state.getItem('rod');
+            const line = this.state.getItem('line');
+            const reel = this.state.getItem('reel');
+
+            this.world.applyGearVisuals(rod, line, reel);
+
+            // Cập nhật vùng Hoàn Hảo trên thanh nạp lực quăng cần
+            const perfectZone = document.getElementById('cast-perfect-zone');
+            if (perfectZone) {
+                const width = Math.min(38, rod.perfectWidth || 17);
+                const left = Math.max(54, 92 - width);
+                perfectZone.style.left = `${left}%`;
+                perfectZone.style.width = `${width}%`;
+            }
+
+            const maxLoadEl = document.getElementById('line-max-load-label');
+            if (maxLoadEl) {
+                maxLoadEl.textContent = `${line.maxLoadKg}kg`;
+            }
         }
 
         showToast(msg) {
@@ -2706,12 +2362,14 @@
 
         executeCast() {
             this.phase = 'CASTING';
-            this.isPerfectCast = this.castPower >= 75 && this.castPower <= 92;
+            const rod = this.state.getItem('rod');
+            const perfectWidth = Math.min(38, rod.perfectWidth || 17);
+            const perfectStart = Math.max(54, 92 - perfectWidth);
+            this.isPerfectCast = this.castPower >= perfectStart && this.castPower <= 92;
 
             sound.playCastWhoosh();
 
-            const rodBonus = (this.state.upgrades.rod - 1) * 1.6;
-            const distance = 6.5 + (this.castPower / 100) * (11.5 + rodBonus);
+            const distance = 6.5 + (this.castPower / 100) * (11.5 + (rod.distanceBonus || 0));
             const spreadX = (Math.random() - 0.5) * 4.2;
 
             this.castStartPos.copy(this.world.rodTipWorld);
@@ -2734,15 +2392,26 @@
             this.world.spawnRipple(this.castTargetPos.x, this.castTargetPos.z, 1.8);
             this.world.spawnSplash(this.castTargetPos.x, this.castTargetPos.z, 10);
 
-            const baitReduction = (this.state.upgrades.bait - 1) * 0.45;
-            this.waitTimer = Math.max(1.6, (2.6 + Math.random() * 3.2) - baitReduction);
-            this.nextNibbleTime = this.waitTimer * 0.45;
+            // Xác định trước cá sắp cắn để hỗ trợ Phao Dò Cá Sonar (nếu đã trang bị)
+            this.currentCatch = this.state.rollFishCatch(this.isPerfectCast);
+            const bait = this.state.getItem('bait');
+            const reel = this.state.getItem('reel');
+
+            this.waitTimer = Math.max(1.25, (2.4 + Math.random() * 2.8) / (bait.biteSpeed || 1.0));
+            this.nextNibbleTime = this.waitTimer * 0.48;
+
+            if (reel.hasSonar && this.currentCatch) {
+                this.world.showSonarShadow(this.currentCatch);
+                const sizeHint = getFishSizeCategory(this.currentCatch.weight);
+                this.showToast(`📡 Sonar phát hiện mục tiêu ${sizeHint} đang tiến lại gần phao!`);
+            }
+
             this.updateHUD();
         }
 
         triggerFishBite() {
             this.phase = 'BITING';
-            this.biteWindowTimer = 1.65; // 1.65 giây phản xạ giật cần
+            this.biteWindowTimer = 1.75; // 1.75 giây phản xạ giật cần
             this.world.rodBend = 0.45;
 
             sound.playBiteAlert();
@@ -2754,9 +2423,11 @@
 
         startReeling() {
             this.phase = 'REELING';
-            this.currentCatch = this.state.rollFishCatch(this.isPerfectCast);
+            if (!this.currentCatch) {
+                this.currentCatch = this.state.rollFishCatch(this.isPerfectCast);
+            }
             this.reelProgress = 28;
-            this.lineTension = 25;
+            this.lineTension = 22;
             this.fishPullTimer = 1.1;
             this.fishBurstActive = false;
 
@@ -2773,6 +2444,7 @@
             this.world.bobberVisible = false;
             this.world.rodBend = 0;
             this.world.clearHookedFish();
+            this.world.clearSonarShadow();
 
             const isNewRecord = this.state.recordCatch(this.currentCatch);
             const isRare = ['Quý hiếm', 'Cực hiếm', 'Huyền thoại'].includes(this.currentCatch.species.rarity);
@@ -2788,6 +2460,7 @@
             this.world.bobberVisible = false;
             this.world.rodBend = 0;
             this.world.clearHookedFish();
+            this.world.clearSonarShadow();
             this.currentCatch = null;
             this.updateHUD();
             if (message) this.showToast(message);
@@ -2825,53 +2498,134 @@
         }
 
         renderShopModal() {
+            const coinLabel = document.getElementById('shop-coin-display');
+            if (coinLabel) {
+                coinLabel.textContent = `${this.state.coins.toLocaleString('vi-VN')} Xu`;
+            }
+
+            // Cập nhật tóm tắt 4 món đang trang bị
+            const summaryEl = document.getElementById('shop-equipped-summary');
+            if (summaryEl) {
+                summaryEl.innerHTML = ['rod', 'line', 'bait', 'reel'].map(cat => {
+                    const eqItem = this.state.getItem(cat);
+                    const meta = SHOP_TAB_META[cat];
+                    return `
+                        <div class="bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-700/80 truncate">
+                            <div class="text-[10px] text-slate-400 font-semibold">${meta.icon} ${meta.label}</div>
+                            <div class="text-white font-bold truncate" title="${eqItem.name}">${eqItem.name}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Cập nhật trạng thái nút Tab
+            document.querySelectorAll('.shop-tab-btn').forEach(btn => {
+                const tab = btn.getAttribute('data-shop-tab');
+                if (tab === this.activeShopTab) {
+                    btn.className = 'shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 shadow-md transition';
+                } else {
+                    btn.className = 'shop-tab-btn py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+            });
+
             const list = document.getElementById('shop-items-list');
             list.innerHTML = '';
 
-            Object.values(UPGRADE_CONFIG).forEach(cfg => {
-                const lvl = this.state.upgrades[cfg.id];
-                const cost = this.state.getUpgradeCost(cfg.id);
-                const isMax = cost === null;
-                const canAfford = !isMax && this.state.coins >= cost;
+            const cat = this.activeShopTab;
+            const items = SHOP_CATALOG[cat];
+            const currentEq = this.state.getItem(cat);
+
+            items.forEach(item => {
+                const unlocked = this.state.isUnlocked(cat, item.level);
+                const equipped = this.state.isEquipped(cat, item.level);
+                const canAfford = this.state.coins >= item.cost;
+
+                // Xây dựng huy hiệu so sánh chỉ số trực quan
+                let statBadges = '';
+                if (cat === 'rod') {
+                    statBadges = `
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25">Tầm xa +${item.distanceBonus}m</span>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Lực kéo ${Math.round(item.pullBonus * 100)}%</span>
+                    `;
+                } else if (cat === 'line') {
+                    statBadges = `
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25">Chịu tải ${item.maxLoadKg} kg</span>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Giảm căng ${Math.round(item.tensionResist * 100)}%</span>
+                    `;
+                } else if (cat === 'bait') {
+                    statBadges = `
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25">Nhạy ${item.biteSpeed}x</span>
+                        <span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-400/25">Cá hiếm ${item.rareMult}x</span>
+                        ${item.rewardBonus > 1 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">+${Math.round((item.rewardBonus - 1) * 100)}% Xu</span>` : ''}
+                    `;
+                } else if (cat === 'reel') {
+                    statBadges = `
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25">Thu dây ${Math.round(item.reelSpeedMult * 100)}%</span>
+                        ${item.coinMult > 1 ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25">+${Math.round((item.coinMult - 1) * 100)}% Xu</span>` : ''}
+                        ${item.hasSonar ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">📡 Sonar</span>` : ''}
+                    `;
+                }
+
+                const cardBorder = equipped
+                    ? 'border-emerald-400 bg-emerald-950/35 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                    : unlocked
+                        ? 'border-slate-600 bg-slate-900/85'
+                        : 'border-slate-800 bg-slate-900/60';
+
+                let btnText = `${item.cost.toLocaleString('vi-VN')} Xu`;
+                let btnClass = canAfford
+                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'
+                    : 'bg-slate-800 text-slate-500 border border-slate-700';
+
+                if (equipped) {
+                    btnText = '✓ Đang Dùng';
+                    btnClass = 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 cursor-default';
+                } else if (unlocked) {
+                    btnText = 'Trang Bị';
+                    btnClass = 'bg-sky-500 hover:bg-sky-400 text-slate-950';
+                }
 
                 const itemEl = document.createElement('div');
-                itemEl.className = 'bg-slate-900/85 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+                itemEl.className = `border rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 ${cardBorder}`;
                 itemEl.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-2xl shrink-0">
-                            ${cfg.icon}
-                        </div>
-                        <div>
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-bold text-white text-sm sm:text-base">${cfg.name}</span>
-                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                                    Cấp ${lvl}/${cfg.maxLevel}
+                                <span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700">
+                                    Cấp ${item.level}
                                 </span>
+                                <span class="font-extrabold text-white text-sm sm:text-base">${item.name}</span>
                             </div>
-                            <p class="text-xs text-slate-400 mt-1">${cfg.desc}</p>
                         </div>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${item.desc}</p>
                     </div>
-                    <button data-upgrade="${cfg.id}" class="game-btn shrink-0 px-3.5 py-2 rounded-xl font-extrabold text-xs sm:text-sm ${
-                        isMax
-                            ? 'bg-slate-700 text-slate-400 cursor-default'
-                            : canAfford
-                                ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'
-                                : 'bg-slate-800 text-slate-500 border border-slate-700'
-                    }">
-                        ${isMax ? 'Tối Đa' : `${cost} Xu`}
-                    </button>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
+                            ${statBadges}
+                        </div>
+                        <button class="game-btn shrink-0 px-3 py-1.5 rounded-xl font-extrabold text-xs ${btnClass}">
+                            ${btnText}
+                        </button>
+                    </div>
                 `;
 
                 const btn = itemEl.querySelector('button');
-                if (!isMax) {
+                if (!equipped) {
                     btn.addEventListener('click', () => {
-                        if (this.state.buyUpgrade(cfg.id)) {
+                        const res = this.state.buyOrEquip(cat, item.level);
+                        if (res.ok) {
                             sound.playUpgradeCoin();
+                            this.syncGearStats();
                             this.updateHUD();
                             this.renderShopModal();
-                            this.showToast(`Đã nâng cấp ${cfg.name} lên Cấp ${this.state.upgrades[cfg.id]}!`);
+                            if (res.action === 'bought') {
+                                this.showToast(`🎉 Đã mua & trang bị: ${res.item.name}!`);
+                            } else {
+                                this.showToast(`Đã đổi sang trang bị: ${res.item.name}`);
+                            }
                         } else {
-                            this.showToast('Không đủ Xu để nâng cấp!');
+                            this.showToast(res.reason);
                         }
                     });
                 }
@@ -2996,6 +2750,14 @@
                 document.getElementById('shop-modal').classList.add('hidden');
             });
 
+            // Chuyển đổi 4 Tab trong Cửa Hàng Ngư Cụ
+            document.querySelectorAll('.shop-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    this.activeShopTab = btn.getAttribute('data-shop-tab') || 'rod';
+                    this.renderShopModal();
+                });
+            });
+
             // Mở / đóng Sổ tay cá
             document.getElementById('btn-dex').addEventListener('click', () => {
                 this.renderDexModal();
@@ -3067,8 +2829,15 @@
 
             } else if (this.phase === 'REELING' && this.currentCatch) {
                 const sp = this.currentCatch.species;
-                const lineResistance = 1 + (this.state.upgrades.line - 1) * 0.16;
-                const rodPullBonus = 1 + (this.state.upgrades.rod - 1) * 0.14;
+                const weight = this.currentCatch.weight;
+                const rod = this.state.getItem('rod');
+                const line = this.state.getItem('line');
+                const reel = this.state.getItem('reel');
+
+                // Tính tổng sức chống chịu dựa trên Cấp Dây Câu, Cần Câu, Máy Câu và tỷ lệ quá tải so với cân nặng cá
+                const overloadRatio = Math.max(0.75, weight / Math.max(2.5, line.maxLoadKg));
+                const lineResistance = line.tensionResist * rod.tensionDamp * reel.tensionBrake;
+                const totalPullPower = rod.pullBonus * reel.reelSpeedMult;
 
                 // Cá vùng vẫy theo từng đợt
                 this.fishPullTimer -= dt;
@@ -3083,13 +2852,13 @@
 
                 if (this.isHoldingInput) {
                     // Người chơi đang giữ để kéo cá vào
-                    this.reelProgress += (18.5 * rodPullBonus / Math.sqrt(sp.strength)) * dt;
-                    this.lineTension += ((36 * sp.strength * burstFactor) / lineResistance) * dt;
+                    this.reelProgress += (18.5 * totalPullPower / Math.sqrt(sp.strength)) * dt;
+                    this.lineTension += ((38 * sp.strength * burstFactor * overloadRatio) / lineResistance) * dt;
                     sound.playReelTick(this.lineTension / 100);
                 } else {
                     // Thả dây để giảm độ căng, cá hơi bơi ra xa một chút
-                    this.reelProgress -= (5.2 * sp.strength) * dt;
-                    this.lineTension -= (38 * lineResistance) * dt;
+                    this.reelProgress -= (4.8 * sp.strength / Math.sqrt(totalPullPower)) * dt;
+                    this.lineTension -= (38 * Math.sqrt(lineResistance)) * dt;
                 }
 
                 this.reelProgress = Math.max(0, this.reelProgress);
@@ -3137,7 +2906,10 @@
                 // Kiểm tra đứt dây hoặc cá thoát
                 if (this.lineTension >= 100) {
                     sound.playLineSnap();
-                    this.resetToIdle('💥 ĐỨT DÂY CƯỚC! Cá quá khỏe, hãy nhả dây kịp lúc!');
+                    const hintMsg = weight > line.maxLoadKg
+                        ? `💥 ĐỨT DÂY! Cá nặng ${weight.toFixed(1)}kg vượt tải dây ${line.maxLoadKg}kg, hãy nâng cấp Dây Câu!`
+                        : '💥 ĐỨT DÂY CƯỚC! Cá quá khỏe, hãy nhả dây kịp lúc!';
+                    this.resetToIdle(hintMsg);
                     return;
                 }
                 if (this.reelProgress <= 0) {
@@ -3151,7 +2923,7 @@
             }
 
             const reelState = (this.phase === 'REELING' && this.currentCatch)
-                ? { progress: this.reelProgress, burst: this.fishBurstActive }
+                ? { progress: this.reelProgress, burst: this.fishBurstActive, tension: this.lineTension }
                 : null;
             this.world.update(dt, elapsed, reelState);
             this.preview.update(elapsed);
